@@ -186,7 +186,7 @@ export default function TasksIndex({
                                     <p className="text-xs font-bold text-slate-600 dark:text-slate-400 px-1">
                                         Belum ({pendingTasks.length})
                                     </p>
-                                    <div className="space-y-2 md:grid md:grid-cols-2 md:gap-3 md:space-y-0">
+                                    <div className="space-y-2 md:grid md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 md:gap-3.5 md:space-y-0">
                                         {pendingTasks.map((task) => {
                                             const priority =
                                                 priorityBadges[task.priority] ||
@@ -299,7 +299,7 @@ export default function TasksIndex({
                                             Selesai ({completedTasks.length})
                                         </span>
                                     </p>
-                                    <div className="space-y-2 md:grid md:grid-cols-2 md:gap-3 md:space-y-0">
+                                    <div className="space-y-2 md:grid md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 md:gap-3.5 md:space-y-0">
                                         {completedTasks.map((task) => (
                                             <div
                                                 key={task.id}

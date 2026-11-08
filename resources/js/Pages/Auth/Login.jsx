@@ -32,7 +32,7 @@ export default function Login({ status, canResetPassword }) {
                 </div>
             )}
 
-            <form onSubmit={submit} className="space-y-4">
+            <form onSubmit={submit} className="space-y-3 sm:space-y-4">
                 <div>
                     <InputLabel
                         htmlFor="email"
@@ -44,7 +44,7 @@ export default function Login({ status, canResetPassword }) {
                         type="email"
                         name="email"
                         value={data.email}
-                        className="mt-1.5 block w-full rounded-2xl border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 focus:border-sky-500 focus:ring-sky-500 text-sm font-medium py-3 px-4"
+                        className="mt-1.5 block w-full rounded-2xl border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 focus:border-sky-500 focus:ring-sky-500 text-sm font-medium py-2.5 sm:py-3 px-4"
                         autoComplete="username"
                         isFocused={true}
                         placeholder="nama@email.com"
@@ -64,7 +64,7 @@ export default function Login({ status, canResetPassword }) {
                         type="password"
                         name="password"
                         value={data.password}
-                        className="mt-1.5 block w-full rounded-2xl border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 focus:border-sky-500 focus:ring-sky-500 text-sm font-medium py-3 px-4"
+                        className="mt-1.5 block w-full rounded-2xl border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 focus:border-sky-500 focus:ring-sky-500 text-sm font-medium py-2.5 sm:py-3 px-4"
                         autoComplete="current-password"
                         placeholder="••••••••"
                         onChange={(e) => setData("password", e.target.value)}
@@ -72,7 +72,7 @@ export default function Login({ status, canResetPassword }) {
                     <InputError message={errors.password} className="mt-1.5" />
                 </div>
 
-                <div className="flex items-center justify-between pt-1">
+                <div className="flex items-center justify-between pt-0.5">
                     <label className="flex items-center gap-2 cursor-pointer select-none">
                         <Checkbox
                             name="remember"
@@ -97,17 +97,17 @@ export default function Login({ status, canResetPassword }) {
                     )}
                 </div>
 
-                <div className="pt-2">
+                <div className="pt-1 sm:pt-2">
                     <button
                         type="submit"
                         disabled={processing}
-                        className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl font-bold text-sm bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-lg shadow-sky-500/30 hover:opacity-95 active:scale-98 transition disabled:opacity-50"
+                        className="w-full flex items-center justify-center gap-2 py-3 sm:py-3.5 px-4 rounded-2xl font-bold text-sm bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-lg shadow-sky-500/30 hover:opacity-95 active:scale-98 transition disabled:opacity-50"
                     >
                         <span>{processing ? "Memproses..." : "Masuk"}</span>
                     </button>
                 </div>
 
-                <div className="text-center pt-4 border-t border-slate-100 dark:border-slate-800/80">
+                <div className="text-center pt-3 sm:pt-4 border-t border-slate-100 dark:border-slate-800/80">
                     <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                         Belum punya akun?{" "}
                         <Link

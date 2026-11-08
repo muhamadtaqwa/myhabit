@@ -23,10 +23,10 @@ export function AppLogo({
             gap: 'gap-2.5',
         },
         lg: {
-            box: 'w-14 h-14 rounded-3xl',
-            icon: 'w-8 h-8 stroke-[2.3]',
-            text: 'text-2xl',
-            gap: 'gap-3',
+            box: 'w-11 h-11 sm:w-14 sm:h-14 rounded-2xl sm:rounded-3xl',
+            icon: 'w-6 h-6 sm:w-8 sm:h-8 stroke-[2.3]',
+            text: 'text-xl sm:text-2xl',
+            gap: 'gap-2.5 sm:gap-3',
         },
     };
 

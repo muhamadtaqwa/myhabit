@@ -193,7 +193,7 @@ export default function Stats({
                             Belum ada habit aktif untuk ditampilkan.
                         </p>
                     ) : (
-                        <div className="space-y-2 md:grid md:grid-cols-2 md:gap-3 md:space-y-0">
+                        <div className="space-y-2 md:grid md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 md:gap-3.5 md:space-y-0">
                             {habits.map((habit) => (
                                 <div
                                     key={habit.id}

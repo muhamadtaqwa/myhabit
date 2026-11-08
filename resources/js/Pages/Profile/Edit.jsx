@@ -34,7 +34,7 @@ export default function Edit({ mustVerifyEmail, status }) {
                 </div>
             </header>
 
-            <main className="flex-1 px-4 md:px-0 py-5 space-y-4 md:max-w-2xl">
+            <main className="flex-1 px-4 md:px-0 py-5 space-y-4 md:max-w-4xl">
                 <div className="p-4 sm:p-6 rounded-3xl bg-white dark:bg-[#131d36] border border-slate-200/80 dark:border-slate-800/80 shadow-xs">
                     <UpdateProfileInformationForm
                         mustVerifyEmail={mustVerifyEmail}

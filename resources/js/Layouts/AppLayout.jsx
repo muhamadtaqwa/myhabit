@@ -39,8 +39,8 @@ export function AppLayout({ title, children }) {
                     {/* Ambient Top Glow (Sky Gradient ala Pinterest reference) */}
                     <div className="absolute top-0 inset-x-0 h-64 bg-gradient-to-b from-sky-200/40 via-sky-100/20 to-transparent dark:from-sky-950/40 dark:via-sky-900/10 pointer-events-none" />
 
-                    {/* Page Content Container */}
-                    <div className="relative z-10 flex-1 flex flex-col w-full md:max-w-5xl md:mx-auto md:px-6 md:pt-2">
+                    {/* Page Content Container (Full width on desktop) */}
+                    <div className="relative z-10 flex-1 flex flex-col w-full md:px-6 lg:px-8 xl:px-10 md:pt-2">
                         {children}
                     </div>
 

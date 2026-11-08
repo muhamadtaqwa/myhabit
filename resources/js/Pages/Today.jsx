@@ -142,7 +142,7 @@ function TodayContent({ habits = [], selectedDate, dateStrip = [], dailySummary 
                                         <span>Belum ({pendingHabits.length})</span>
                                     </p>
                                 </div>
-                                <div className="space-y-2 md:grid md:grid-cols-2 md:gap-3 md:space-y-0">
+                                <div className="space-y-2 md:grid md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 md:gap-3.5 md:space-y-0">
                                     {pendingHabits.map((habit) => (
                                         <HabitCard
                                             key={habit.id}
@@ -164,7 +164,7 @@ function TodayContent({ habits = [], selectedDate, dateStrip = [], dailySummary 
                                         <span>Selesai ({completedHabits.length})</span>
                                     </p>
                                 </div>
-                                <div className="space-y-2 md:grid md:grid-cols-2 md:gap-3 md:space-y-0">
+                                <div className="space-y-2 md:grid md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 md:gap-3.5 md:space-y-0">
                                     {completedHabits.map((habit) => (
                                         <HabitCard
                                             key={habit.id}

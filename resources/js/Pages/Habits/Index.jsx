@@ -318,7 +318,7 @@ function ManageContent({ habits = [] }) {
                 {displayedHabits.length === 0 ? (
                     <EmptyState tab={tab} onCreate={openNewHabit} />
                 ) : (
-                    <div className="space-y-2 sm:grid sm:grid-cols-2 sm:gap-2.5 sm:space-y-0">
+                    <div className="space-y-2 sm:grid sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3 sm:space-y-0">
                         {displayedHabits.map((habit) => (
                             <HabitCard
                                 key={habit.id}
