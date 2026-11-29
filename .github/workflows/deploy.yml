@@ -43,6 +43,7 @@ jobs:
           rm -rf node_modules
           rm -rf tests
           rm -rf .github
+          rm -rf mobile
 
       - name: 7. Deploy to Shared Hosting via FTP/FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -60,3 +61,4 @@ jobs:
             .env
             .env.*
             storage/logs/*.log
+            mobile/**
