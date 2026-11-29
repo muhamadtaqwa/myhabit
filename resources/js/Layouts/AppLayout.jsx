@@ -29,7 +29,7 @@ export function AppLayout({ title, children }) {
     return (
         <HabitDrawerContext.Provider value={{ openNewHabit, openEditHabit }}>
             <div className="min-h-screen bg-slate-100 dark:bg-[#070d1e] flex justify-center md:justify-start text-slate-800 dark:text-slate-100 font-sans antialiased selection:bg-sky-500 selection:text-white">
-                <Head title={title ? `${title} - MyHabit` : 'MyHabit'} />
+                <Head title={title || 'MyHabit'} />
 
                 {/* Desktop Sidebar (hidden on mobile, visible on md+) */}
                 <DesktopSidebar onOpenNewHabit={openNewHabit} />

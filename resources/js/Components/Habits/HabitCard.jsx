@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { router } from '@inertiajs/react';
 import toast from 'react-hot-toast';
 import { HabitIcon } from '@/lib/icons';
@@ -27,6 +27,10 @@ import { cn } from '@/lib/utils';
 export function HabitCard({ habit, selectedDate, onEdit }) {
     const [isCompleted, setIsCompleted] = useState(habit.is_completed);
     const [isUpdating, setIsUpdating] = useState(false);
+
+    useEffect(() => {
+        setIsCompleted(habit.is_completed);
+    }, [habit.is_completed, selectedDate]);
 
     const handleToggle = () => {
         if (isUpdating) return;

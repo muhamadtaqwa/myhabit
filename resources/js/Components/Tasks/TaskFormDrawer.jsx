@@ -8,7 +8,7 @@ import {
     DialogTitle,
 } from '@/Components/ui/Dialog';
 import { Calendar, Flag } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn, getLocalTodayDateString } from '@/lib/utils';
 
 export function TaskFormDrawer({ open, onOpenChange, task = null }) {
     const isEditing = Boolean(task);
@@ -16,7 +16,7 @@ export function TaskFormDrawer({ open, onOpenChange, task = null }) {
     const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm({
         title: '',
         description: '',
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalTodayDateString(),
         priority: 'medium',
     });
 
@@ -25,12 +25,12 @@ export function TaskFormDrawer({ open, onOpenChange, task = null }) {
             setData({
                 title: task.title || '',
                 description: task.description || '',
-                due_date: task.due_date ? task.due_date.split('T')[0] : new Date().toISOString().split('T')[0],
+                due_date: task.due_date ? task.due_date.split('T')[0] : getLocalTodayDateString(),
                 priority: task.priority || 'medium',
             });
         } else {
             reset();
-            setData('due_date', new Date().toISOString().split('T')[0]);
+            setData('due_date', getLocalTodayDateString());
         }
         clearErrors();
     }, [task, open]);

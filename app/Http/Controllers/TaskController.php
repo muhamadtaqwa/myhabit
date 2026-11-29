@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Task;
-use Carbon\Carbon;
+use App\Services\TaskService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -11,31 +11,19 @@ use Inertia\Response;
 
 class TaskController extends Controller
 {
+    public function __construct(
+        protected TaskService $taskService
+    ) {}
+
     /**
      * Display the task list.
      */
     public function index(Request $request): Response
     {
-        $user = $request->user();
-
-        $tasks = Task::where('user_id', $user->id)
-            ->orderBy('is_completed', 'asc')
-            ->orderByRaw("CASE priority WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END")
-            ->orderBy('due_date', 'asc')
-            ->orderBy('created_at', 'desc')
-            ->get();
-
-        $pendingCount = $tasks->where('is_completed', false)->count();
-        $completedCount = $tasks->where('is_completed', true)->count();
-
-        return Inertia::render('Tasks/Index', [
-            'tasks' => $tasks,
-            'summary' => [
-                'total' => $tasks->count(),
-                'pending' => $pendingCount,
-                'completed' => $completedCount,
-            ],
-        ]);
+        return Inertia::render(
+            'Tasks/Index',
+            $this->taskService->getTasksData($request->user())
+        );
     }
 
     /**
@@ -50,13 +38,7 @@ class TaskController extends Controller
             'priority' => ['required', 'in:low,medium,high'],
         ]);
 
-        $request->user()->tasks()->create([
-            'title' => $validated['title'],
-            'description' => $validated['description'] ?? null,
-            'due_date' => $validated['due_date'] ?? Carbon::today()->toDateString(),
-            'priority' => $validated['priority'],
-            'is_completed' => false,
-        ]);
+        $this->taskService->createTask($request->user(), $validated);
 
         return redirect()->back()->with('success', 'Tugas berhasil ditambahkan.');
     }
@@ -87,11 +69,7 @@ class TaskController extends Controller
     {
         $this->authorizeTask($task, $request->user());
 
-        $newStatus = !$task->is_completed;
-        $task->update([
-            'is_completed' => $newStatus,
-            'completed_at' => $newStatus ? now() : null,
-        ]);
+        $this->taskService->toggleTask($task);
 
         return redirect()->back();
     }
