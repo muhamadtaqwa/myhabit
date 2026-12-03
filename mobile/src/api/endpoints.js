@@ -55,6 +55,19 @@ export const taskApi = {
     remove: (id) => apiRequest(`/tasks/${id}`, { method: 'DELETE' }),
 };
 
+export const financeApi = {
+    getAll: (month, type = 'all') => {
+        const params = [];
+        if (month) params.push(`month=${encodeURIComponent(month)}`);
+        if (type && type !== 'all') params.push(`type=${encodeURIComponent(type)}`);
+        const qs = params.length > 0 ? `?${params.join('&')}` : '';
+        return apiRequest(`/finance${qs}`);
+    },
+    create: (data) => apiRequest('/finance', { method: 'POST', body: data }),
+    update: (id, data) => apiRequest(`/finance/${id}`, { method: 'PUT', body: data }),
+    remove: (id) => apiRequest(`/finance/${id}`, { method: 'DELETE' }),
+};
+
 export const statsApi = {
     getAll: () => apiRequest('/stats'),
 };

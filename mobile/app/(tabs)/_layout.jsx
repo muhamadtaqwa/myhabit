@@ -4,8 +4,8 @@ import {
     BarChart3,
     CalendarCheck,
     CheckSquare,
-    SlidersHorizontal,
     User,
+    Wallet,
 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../src/context/ThemeContext';
@@ -53,11 +53,11 @@ export default function TabsLayout() {
                 }}
             />
             <Tabs.Screen
-                name="habits"
+                name="finance"
                 options={{
-                    title: 'Kelola',
+                    title: 'Keuangan',
                     tabBarIcon: ({ color, size }) => (
-                        <SlidersHorizontal size={size - 2} color={color} strokeWidth={2.2} />
+                        <Wallet size={size - 2} color={color} strokeWidth={2.2} />
                     ),
                 }}
             />
@@ -77,6 +77,12 @@ export default function TabsLayout() {
                     tabBarIcon: ({ color, size }) => (
                         <User size={size - 2} color={color} strokeWidth={2.2} />
                     ),
+                }}
+            />
+            <Tabs.Screen
+                name="habits"
+                options={{
+                    href: null,
                 }}
             />
         </Tabs>

@@ -9,10 +9,19 @@ import {
     Text,
     View,
 } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { CheckCircle2, Clock, Moon, Plus, Sparkles, Sun, SunMedium } from 'lucide-react-native';
+import {
+    CheckCircle2,
+    Clock,
+    Moon,
+    Plus,
+    SlidersHorizontal,
+    Sparkles,
+    Sun,
+    SunMedium,
+} from 'lucide-react-native';
 import { habitApi } from '../../src/api/endpoints';
 import { useAuth } from '../../src/context/AuthContext';
 import { useTheme } from '../../src/context/ThemeContext';
@@ -31,6 +40,7 @@ const TIME_CHIPS = [
 ];
 
 export default function TodayScreen() {
+    const router = useRouter();
     const { user } = useAuth();
     const { colors } = useTheme();
 
@@ -164,6 +174,25 @@ export default function TodayScreen() {
                 </View>
 
                 <View style={styles.headerActions}>
+                    <Pressable
+                        onPress={() => router.push('/(tabs)/habits')}
+                        accessibilityLabel="Kelola Kebiasaan"
+                        style={({ pressed }) => [
+                            {
+                                width: 40,
+                                height: 40,
+                                borderRadius: 14,
+                                borderWidth: 1,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                backgroundColor: colors.surface,
+                                borderColor: colors.border,
+                                opacity: pressed ? 0.75 : 1,
+                            },
+                        ]}
+                    >
+                        <SlidersHorizontal size={18} color={colors.textSecondary} strokeWidth={2.2} />
+                    </Pressable>
                     <ThemeToggle />
                     <Pressable
                         onPress={() => {

@@ -1,13 +1,13 @@
 import React from 'react';
 import { Link } from '@inertiajs/react';
-import { BarChart3, CalendarCheck, CheckSquare, Plus, SlidersHorizontal } from 'lucide-react';
+import { BarChart3, CalendarCheck, CheckSquare, Plus, Wallet } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export function BottomNav({ onOpenNewHabit }) {
     const isToday = route().current('today');
     const isTasks = route().current('tasks.*');
+    const isFinance = route().current('finance.*');
     const isStats = route().current('stats.index');
-    const isManage = route().current('habits.manage');
 
     return (
         <nav className="fixed bottom-0 inset-x-0 max-w-md mx-auto z-40 bg-white/95 dark:bg-[#0b132b]/95 backdrop-blur-xl border-t border-slate-200/70 dark:border-slate-800/80 px-3 py-2 shadow-2xl pb-safe md:hidden">
@@ -52,7 +52,21 @@ export function BottomNav({ onOpenNewHabit }) {
                     </button>
                 </div>
 
-                {/* 4. Statistik */}
+                {/* 4. Keuangan */}
+                <Link
+                    href={route('finance.index')}
+                    className={cn(
+                        'flex flex-col items-center gap-1 py-1 px-2.5 rounded-xl transition active:scale-95 flex-1',
+                        isFinance
+                            ? 'text-sky-600 dark:text-sky-400 font-bold'
+                            : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
+                    )}
+                >
+                    <Wallet className={cn('w-5 h-5', isFinance && 'stroke-[2.6]')} />
+                    <span className="text-[10px] tracking-tight">Keuangan</span>
+                </Link>
+
+                {/* 5. Statistik */}
                 <Link
                     href={route('stats.index')}
                     className={cn(
@@ -64,20 +78,6 @@ export function BottomNav({ onOpenNewHabit }) {
                 >
                     <BarChart3 className={cn('w-5 h-5', isStats && 'stroke-[2.6]')} />
                     <span className="text-[10px] tracking-tight">Statistik</span>
-                </Link>
-
-                {/* 5. Kelola */}
-                <Link
-                    href={route('habits.manage')}
-                    className={cn(
-                        'flex flex-col items-center gap-1 py-1 px-2.5 rounded-xl transition active:scale-95 flex-1',
-                        isManage
-                            ? 'text-sky-600 dark:text-sky-400 font-bold'
-                            : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
-                    )}
-                >
-                    <SlidersHorizontal className={cn('w-5 h-5', isManage && 'stroke-[2.6]')} />
-                    <span className="text-[10px] tracking-tight">Kelola</span>
                 </Link>
             </div>
         </nav>

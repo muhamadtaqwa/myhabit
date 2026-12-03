@@ -9,7 +9,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/Components/ui/DropdownMenu";
-import { LogOut, Settings, User } from "lucide-react";
+import { LogOut, Settings, SlidersHorizontal, User } from "lucide-react";
 
 export function MobileHeader() {
     const { auth } = usePage().props;
@@ -46,8 +46,16 @@ export function MobileHeader() {
                     </div>
                 </div>
 
-                {/* Right controls: Theme Toggle + Profile menu */}
+                {/* Right controls: Manage Habits + Theme Toggle + Profile menu */}
                 <div className="flex items-center gap-2">
+                    <Link
+                        href={route("habits.manage")}
+                        aria-label="Kelola Kebiasaan"
+                        title="Kelola Kebiasaan"
+                        className="w-9 h-9 rounded-full bg-white/80 dark:bg-slate-800/80 backdrop-blur-md shadow-xs border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:border-sky-300 flex items-center justify-center transition"
+                    >
+                        <SlidersHorizontal className="w-4 h-4" />
+                    </Link>
                     <ThemeToggle className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md shadow-xs border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:border-sky-300" />
 
                     <DropdownMenu>
@@ -69,6 +77,15 @@ export function MobileHeader() {
                                 </p>
                             </div>
                             <DropdownMenuSeparator className="bg-slate-100 dark:bg-slate-800" />
+                            <DropdownMenuItem asChild>
+                                <Link
+                                    href={route("habits.manage")}
+                                    className="flex items-center gap-2 rounded-xl py-2"
+                                >
+                                    <SlidersHorizontal className="w-4 h-4 text-slate-500" />
+                                    <span>Kelola Kebiasaan</span>
+                                </Link>
+                            </DropdownMenuItem>
                             <DropdownMenuItem asChild>
                                 <Link
                                     href={route("profile.edit")}

@@ -10,8 +10,9 @@ import {
     View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { LogOut, Moon, Server, Sun, User as UserIcon } from 'lucide-react-native';
+import { LogOut, Moon, Server, SlidersHorizontal, Sun, User as UserIcon } from 'lucide-react-native';
 import { profileApi } from '../../src/api/endpoints';
 import { useAuth } from '../../src/context/AuthContext';
 import { useTheme } from '../../src/context/ThemeContext';
@@ -22,6 +23,7 @@ import {
 } from '../../src/constants/config';
 
 export default function ProfileScreen() {
+    const router = useRouter();
     const { user, setUser, signOut } = useAuth();
     const { colors, isDark, toggleTheme } = useTheme();
 
@@ -142,6 +144,37 @@ export default function ProfileScreen() {
                     </View>
                     <Text style={{ fontSize: 12.5, fontWeight: '800', color: colors.primary }}>
                         Ganti
+                    </Text>
+                </Pressable>
+
+                {/* Quick Access: Kelola Kebiasaan */}
+                <Pressable
+                    onPress={() => router.push('/(tabs)/habits')}
+                    style={[
+                        styles.themeCard,
+                        { backgroundColor: colors.surface, borderColor: colors.border },
+                    ]}
+                >
+                    <View style={styles.themeLeft}>
+                        <View
+                            style={[
+                                styles.themeIconBox,
+                                { backgroundColor: colors.primaryLight },
+                            ]}
+                        >
+                            <SlidersHorizontal size={18} color={colors.primary} />
+                        </View>
+                        <View>
+                            <Text style={[styles.cardTitle, { color: colors.text }]}>
+                                Kelola Kebiasaan
+                            </Text>
+                            <Text style={{ fontSize: 12, color: colors.textMuted }}>
+                                Atur habit aktif, edit, dan lihat arsip
+                            </Text>
+                        </View>
+                    </View>
+                    <Text style={{ fontSize: 12.5, fontWeight: '800', color: colors.primary }}>
+                        Buka
                     </Text>
                 </Pressable>
 

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\FinanceController;
 use App\Http\Controllers\Api\HabitController;
 use App\Http\Controllers\Api\HabitLogController;
 use App\Http\Controllers\Api\ProfileController;
@@ -36,6 +37,12 @@ Route::prefix('v1')->group(function () {
         Route::put('/tasks/{task}', [TaskController::class, 'update']);
         Route::post('/tasks/{task}/toggle', [TaskController::class, 'toggle']);
         Route::delete('/tasks/{task}', [TaskController::class, 'destroy']);
+
+        // Finance
+        Route::get('/finance', [FinanceController::class, 'index']);
+        Route::post('/finance', [FinanceController::class, 'store']);
+        Route::put('/finance/{transaction}', [FinanceController::class, 'update']);
+        Route::delete('/finance/{transaction}', [FinanceController::class, 'destroy']);
 
         // Stats
         Route::get('/stats', [StatsController::class, 'index']);

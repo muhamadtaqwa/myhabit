@@ -33,3 +33,9 @@ export function formatShortDate(dateString) {
         month: 'short',
     }).format(date);
 }
+
+export function formatRupiah(amount) {
+    const num = Number(amount) || 0;
+    const prefix = num < 0 ? '-Rp ' : 'Rp ';
+    return prefix + Math.abs(Math.round(num)).toLocaleString('id-ID');
+}

@@ -21,6 +21,7 @@ import {
     Settings,
     SlidersHorizontal,
     User,
+    Wallet,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -57,6 +58,12 @@ export function DesktopSidebar({ onOpenNewHabit }) {
             route: 'tasks.index',
             icon: CheckSquare,
             isActive: route().current('tasks.*'),
+        },
+        {
+            name: 'Keuangan',
+            route: 'finance.index',
+            icon: Wallet,
+            isActive: route().current('finance.*'),
         },
         {
             name: 'Statistik',
