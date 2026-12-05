@@ -12,15 +12,15 @@ import {
     View,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { X } from 'lucide-react-native';
+import { Flag, X } from 'lucide-react-native';
 import { useTheme } from '../context/ThemeContext';
-import { getTodayDateString } from '../utils/date';
+import { getAutoPriorityInfo, getTodayDateString } from '../utils/date';
 
-const PRIORITIES = [
-    { id: 'low', label: 'Rendah', color: '#0284c7' },
-    { id: 'medium', label: 'Sedang', color: '#f59e0b' },
-    { id: 'high', label: 'Tinggi', color: '#f43f5e' },
-];
+const PRIORITY_COLORS = {
+    high: { bg: 'rgba(244,63,94,0.12)', text: '#f43f5e' },
+    medium: { bg: 'rgba(245,158,11,0.14)', text: '#d97706' },
+    low: { bg: 'rgba(14,165,233,0.12)', text: '#0284c7' },
+};
 
 export function TaskFormModal({ visible, task = null, onClose, onSave }) {
     const { colors } = useTheme();
@@ -29,7 +29,6 @@ export function TaskFormModal({ visible, task = null, onClose, onSave }) {
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
     const [dueDate, setDueDate] = useState(getTodayDateString());
-    const [priority, setPriority] = useState('medium');
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
 
@@ -37,16 +36,19 @@ export function TaskFormModal({ visible, task = null, onClose, onSave }) {
         if (task) {
             setTitle(task.title || '');
             setDescription(task.description || '');
-            setDueDate(task.due_date || getTodayDateString());
-            setPriority(task.priority || 'medium');
+            setDueDate(
+                task.due_date ? String(task.due_date).split('T')[0] : getTodayDateString()
+            );
         } else {
             setTitle('');
             setDescription('');
             setDueDate(getTodayDateString());
-            setPriority('medium');
         }
         setError('');
     }, [task, visible]);
+
+    const autoPriority = getAutoPriorityInfo(dueDate);
+    const badgeColor = PRIORITY_COLORS[autoPriority.level] || PRIORITY_COLORS.low;
 
     const handleSubmit = async () => {
         if (!title.trim()) {
@@ -55,7 +57,7 @@ export function TaskFormModal({ visible, task = null, onClose, onSave }) {
         }
         const trimmedDate = dueDate.trim();
         if (trimmedDate && !/^\d{4}-\d{2}-\d{2}$/.test(trimmedDate)) {
-            setError('Format tenggat harus YYYY-MM-DD (contoh: 2026-11-27).');
+            setError('Format tenggat harus YYYY-MM-DD (contoh: 2026-12-05).');
             return;
         }
         setError('');
@@ -66,7 +68,6 @@ export function TaskFormModal({ visible, task = null, onClose, onSave }) {
                     title: title.trim(),
                     description: description.trim() || null,
                     due_date: trimmedDate || getTodayDateString(),
-                    priority,
                 },
                 task?.id || null
             );
@@ -97,7 +98,7 @@ export function TaskFormModal({ visible, task = null, onClose, onSave }) {
                                 {isEditing ? 'Edit Tugas' : 'Buat Tugas Baru'}
                             </Text>
                             <Text style={[styles.subheading, { color: colors.textMuted }]}>
-                                Catat daftar tugas penting beserta prioritasnya.
+                                Tingkatan otomatis mengikuti jarak hari tenggat.
                             </Text>
                         </View>
                         <Pressable onPress={onClose} hitSlop={10} style={styles.closeBtn}>
@@ -131,6 +132,46 @@ export function TaskFormModal({ visible, task = null, onClose, onSave }) {
                         />
 
                         <Text style={[styles.label, { color: colors.textSecondary }]}>
+                            Tenggat (YYYY-MM-DD)
+                        </Text>
+                        <TextInput
+                            value={dueDate}
+                            onChangeText={setDueDate}
+                            placeholder="2026-12-05"
+                            placeholderTextColor={colors.textFaint}
+                            style={[
+                                styles.input,
+                                {
+                                    backgroundColor: colors.surfaceAlt,
+                                    borderColor: colors.border,
+                                    color: colors.text,
+                                },
+                            ]}
+                        />
+
+                        <View
+                            style={[
+                                styles.priorityPreview,
+                                {
+                                    backgroundColor: colors.surfaceAlt,
+                                    borderColor: colors.border,
+                                },
+                            ]}
+                        >
+                            <View style={styles.previewLeft}>
+                                <Flag size={14} color={colors.primary} />
+                                <Text style={[styles.previewLabel, { color: colors.textSecondary }]}>
+                                    Tingkatan Otomatis
+                                </Text>
+                            </View>
+                            <View style={[styles.previewBadge, { backgroundColor: badgeColor.bg }]}>
+                                <Text style={[styles.previewBadgeText, { color: badgeColor.text }]}>
+                                    {autoPriority.label} ({autoPriority.hint})
+                                </Text>
+                            </View>
+                        </View>
+
+                        <Text style={[styles.label, { color: colors.textSecondary }]}>
                             Catatan (Opsional)
                         </Text>
                         <TextInput
@@ -147,58 +188,6 @@ export function TaskFormModal({ visible, task = null, onClose, onSave }) {
                                     color: colors.text,
                                     minHeight: 70,
                                     textAlignVertical: 'top',
-                                },
-                            ]}
-                        />
-
-                        <Text style={[styles.label, { color: colors.textSecondary }]}>
-                            Prioritas
-                        </Text>
-                        <View style={styles.priorityRow}>
-                            {PRIORITIES.map((item) => {
-                                const active = priority === item.id;
-                                return (
-                                    <Pressable
-                                        key={item.id}
-                                        onPress={() => setPriority(item.id)}
-                                        style={[
-                                            styles.priorityChip,
-                                            {
-                                                backgroundColor: active
-                                                    ? item.color
-                                                    : colors.surfaceAlt,
-                                                borderColor: active ? item.color : colors.border,
-                                            },
-                                        ]}
-                                    >
-                                        <Text
-                                            style={{
-                                                fontSize: 12.5,
-                                                fontWeight: '700',
-                                                color: active ? '#ffffff' : colors.textSecondary,
-                                            }}
-                                        >
-                                            {item.label}
-                                        </Text>
-                                    </Pressable>
-                                );
-                            })}
-                        </View>
-
-                        <Text style={[styles.label, { color: colors.textSecondary }]}>
-                            Tenggat (YYYY-MM-DD)
-                        </Text>
-                        <TextInput
-                            value={dueDate}
-                            onChangeText={setDueDate}
-                            placeholder="2026-11-27"
-                            placeholderTextColor={colors.textFaint}
-                            style={[
-                                styles.input,
-                                {
-                                    backgroundColor: colors.surfaceAlt,
-                                    borderColor: colors.border,
-                                    color: colors.text,
                                 },
                             ]}
                         />
@@ -293,16 +282,33 @@ const styles = StyleSheet.create({
         fontSize: 14,
         fontWeight: '500',
     },
-    priorityRow: {
-        flexDirection: 'row',
-        gap: 8,
-    },
-    priorityChip: {
-        flex: 1,
+    priorityPreview: {
+        marginTop: 12,
+        paddingHorizontal: 13,
         paddingVertical: 10,
         borderRadius: 14,
         borderWidth: 1,
+        flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'space-between',
+    },
+    previewLeft: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+    },
+    previewLabel: {
+        fontSize: 12,
+        fontWeight: '700',
+    },
+    previewBadge: {
+        paddingHorizontal: 9,
+        paddingVertical: 4,
+        borderRadius: 9,
+    },
+    previewBadgeText: {
+        fontSize: 11,
+        fontWeight: '800',
     },
     submitBtnWrap: {
         marginTop: 18,

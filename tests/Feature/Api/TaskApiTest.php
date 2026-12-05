@@ -40,11 +40,20 @@ class TaskApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('task.is_completed', true);
 
-        // Update
+        // Update to 4 days ahead -> automatically resolves to low priority
         $this->putJson("/api/v1/tasks/{$taskId}", [
             'title' => 'Kirim berkas pajak (revisi)',
-            'priority' => 'medium',
-        ])->assertOk()->assertJsonPath('task.priority', 'medium');
+            'due_date' => Carbon::today()->addDays(4)->toDateString(),
+        ])->assertOk()->assertJsonPath('task.priority', 'low');
+
+        // Verify GET /api/v1/tasks dynamically resolves stale priority based on due_date distance
+        Task::where('id', $taskId)->update([
+            'due_date' => Carbon::tomorrow()->toDateString(),
+            'priority' => 'low',
+        ]);
+        $this->getJson('/api/v1/tasks')
+            ->assertOk()
+            ->assertJsonPath('tasks.0.priority', 'medium');
 
         // Delete
         $this->deleteJson("/api/v1/tasks/{$taskId}")->assertOk();

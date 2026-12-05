@@ -8,7 +8,13 @@ import {
     DialogTitle,
 } from '@/Components/ui/Dialog';
 import { Calendar, Flag } from 'lucide-react';
-import { cn, getLocalTodayDateString } from '@/lib/utils';
+import { cn, getAutoPriorityInfo, getLocalTodayDateString } from '@/lib/utils';
+
+const PRIORITY_BADGE_STYLES = {
+    high: 'bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800',
+    medium: 'bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800',
+    low: 'bg-sky-50 text-sky-600 border-sky-200 dark:bg-sky-950/40 dark:text-sky-400 dark:border-sky-800',
+};
 
 export function TaskFormDrawer({ open, onOpenChange, task = null }) {
     const isEditing = Boolean(task);
@@ -17,7 +23,6 @@ export function TaskFormDrawer({ open, onOpenChange, task = null }) {
         title: '',
         description: '',
         due_date: getLocalTodayDateString(),
-        priority: 'medium',
     });
 
     useEffect(() => {
@@ -26,7 +31,6 @@ export function TaskFormDrawer({ open, onOpenChange, task = null }) {
                 title: task.title || '',
                 description: task.description || '',
                 due_date: task.due_date ? task.due_date.split('T')[0] : getLocalTodayDateString(),
-                priority: task.priority || 'medium',
             });
         } else {
             reset();
@@ -34,6 +38,8 @@ export function TaskFormDrawer({ open, onOpenChange, task = null }) {
         }
         clearErrors();
     }, [task, open]);
+
+    const autoPriority = getAutoPriorityInfo(data.due_date);
 
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -57,12 +63,6 @@ export function TaskFormDrawer({ open, onOpenChange, task = null }) {
         }
     };
 
-    const priorities = [
-        { id: 'low', label: 'Rendah', color: 'border-slate-200 dark:border-slate-700 text-slate-600', active: 'bg-slate-700 text-white' },
-        { id: 'medium', label: 'Sedang', color: 'border-sky-300 dark:border-sky-800 text-sky-600', active: 'bg-sky-500 text-white shadow-md shadow-sky-500/25' },
-        { id: 'high', label: 'Tinggi', color: 'border-rose-300 dark:border-rose-800 text-rose-600', active: 'bg-rose-500 text-white shadow-md shadow-rose-500/25' },
-    ];
-
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="max-h-[90vh] overflow-y-auto no-scrollbar rounded-t-[28px] border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#111a33]">
@@ -72,8 +72,8 @@ export function TaskFormDrawer({ open, onOpenChange, task = null }) {
                     </DialogTitle>
                     <DialogDescription className="text-xs text-slate-500 dark:text-slate-400">
                         {isEditing
-                            ? 'Perbarui detail tugas harian Anda.'
-                            : 'Catat tugas atau pekerjaan yang perlu diselesaikan hari ini.'}
+                            ? 'Perbarui detail tugas. Prioritas otomatis menyesuaikan jarak hari tenggat.'
+                            : 'Prioritas otomatis mengikuti jarak hari tenggat (Hari ini = Tinggi, Besok = Sedang, Lusa+ = Rendah).'}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -110,32 +110,20 @@ export function TaskFormDrawer({ open, onOpenChange, task = null }) {
                         />
                     </div>
 
-                    {/* Priority */}
-                    <div>
-                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center gap-1.5">
+                    {/* Automatic Priority Preview */}
+                    <div className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40">
+                        <div className="flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300">
                             <Flag className="w-3.5 h-3.5 text-sky-500" />
-                            <span>Tingkat Prioritas</span>
-                        </label>
-                        <div className="grid grid-cols-3 gap-2">
-                            {priorities.map((p) => {
-                                const isSelected = data.priority === p.id;
-                                return (
-                                    <button
-                                        key={p.id}
-                                        type="button"
-                                        onClick={() => setData('priority', p.id)}
-                                        className={cn(
-                                            'py-2.5 px-3 rounded-2xl text-xs font-bold border transition text-center active:scale-95',
-                                            isSelected
-                                                ? p.active
-                                                : `${p.color} bg-slate-50 dark:bg-slate-900/40 hover:bg-slate-100`
-                                        )}
-                                    >
-                                        {p.label}
-                                    </button>
-                                );
-                            })}
+                            <span>Tingkatan Otomatis</span>
                         </div>
+                        <span
+                            className={cn(
+                                'text-[11px] font-extrabold px-2.5 py-1 rounded-xl border',
+                                PRIORITY_BADGE_STYLES[autoPriority.level]
+                            )}
+                        >
+                            {autoPriority.label} ({autoPriority.hint})
+                        </span>
                     </div>
 
                     {/* Description */}

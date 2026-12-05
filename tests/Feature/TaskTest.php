@@ -74,12 +74,25 @@ class TaskTest extends TestCase
 
         $response = $this->actingAs($user)->put("/tasks/{$task->id}", [
             'title' => 'Tugas baru direvisi',
-            'priority' => 'high',
             'due_date' => Carbon::tomorrow()->toDateString(),
         ]);
 
         $response->assertRedirect();
         $this->assertEquals('Tugas baru direvisi', $task->fresh()->title);
+        $this->assertEquals('medium', $task->fresh()->priority);
+
+        // 3 days ahead -> automatically low
+        $this->actingAs($user)->put("/tasks/{$task->id}", [
+            'title' => 'Tugas jangka panjang',
+            'due_date' => Carbon::today()->addDays(3)->toDateString(),
+        ])->assertRedirect();
+        $this->assertEquals('low', $task->fresh()->priority);
+
+        // Today -> automatically high
+        $this->actingAs($user)->put("/tasks/{$task->id}", [
+            'title' => 'Tugas mendesak hari ini',
+            'due_date' => Carbon::today()->toDateString(),
+        ])->assertRedirect();
         $this->assertEquals('high', $task->fresh()->priority);
     }
 

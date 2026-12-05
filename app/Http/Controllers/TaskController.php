@@ -35,7 +35,7 @@ class TaskController extends Controller
             'title' => ['required', 'string', 'max:200'],
             'description' => ['nullable', 'string', 'max:500'],
             'due_date' => ['nullable', 'date'],
-            'priority' => ['required', 'in:low,medium,high'],
+            'priority' => ['nullable', 'in:low,medium,high'],
         ]);
 
         $this->taskService->createTask($request->user(), $validated);
@@ -54,10 +54,10 @@ class TaskController extends Controller
             'title' => ['required', 'string', 'max:200'],
             'description' => ['nullable', 'string', 'max:500'],
             'due_date' => ['nullable', 'date'],
-            'priority' => ['required', 'in:low,medium,high'],
+            'priority' => ['nullable', 'in:low,medium,high'],
         ]);
 
-        $task->update($validated);
+        $this->taskService->updateTask($task, $validated);
 
         return redirect()->back()->with('success', 'Tugas berhasil diperbarui.');
     }

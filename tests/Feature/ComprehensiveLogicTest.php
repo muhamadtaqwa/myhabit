@@ -234,10 +234,9 @@ class ComprehensiveLogicTest extends TestCase
         $this->assertFalse($task->is_completed);
         $this->assertNull($task->completed_at);
 
-        // Update
+        // Update to tomorrow -> automatic medium priority
         $resUpdate = $this->actingAs($user)->put("/tasks/{$task->id}", [
             'title' => 'Bayar Tagihan Listrik & Internet',
-            'priority' => 'medium',
             'due_date' => Carbon::tomorrow()->toDateString(),
         ]);
         $resUpdate->assertRedirect();

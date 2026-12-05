@@ -39,3 +39,26 @@ export function formatRupiah(amount) {
     const prefix = num < 0 ? '-Rp ' : 'Rp ';
     return prefix + Math.abs(Math.round(num)).toLocaleString('id-ID');
 }
+
+export function getAutoPriorityInfo(dueDateStr) {
+    if (!dueDateStr || !/^\d{4}-\d{2}-\d{2}/.test(String(dueDateStr))) {
+        return { level: 'low', label: 'Rendah', hint: 'Tanpa tenggat' };
+    }
+    const cleanDate = String(dueDateStr).split('T')[0];
+    const [y, m, d] = cleanDate.split('-').map(Number);
+    const target = new Date(y, m - 1, d);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+
+    if (diffDays < 0) {
+        return { level: 'high', label: 'Tinggi', hint: `Terlewat ${Math.abs(diffDays)} hari` };
+    }
+    if (diffDays === 0) {
+        return { level: 'high', label: 'Tinggi', hint: 'Hari ini' };
+    }
+    if (diffDays === 1) {
+        return { level: 'medium', label: 'Sedang', hint: 'Besok' };
+    }
+    return { level: 'low', label: 'Rendah', hint: `${diffDays} hari lagi` };
+}

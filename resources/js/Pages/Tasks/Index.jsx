@@ -23,7 +23,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/Components/ui/DropdownMenu";
-import { cn, formatShortDate } from "@/lib/utils";
+import { cn, formatShortDate, getAutoPriorityInfo } from "@/lib/utils";
 
 export function TasksHeader({ onOpenNewTask }) {
     return (
@@ -109,11 +109,11 @@ export default function TasksIndex({
         },
         medium: {
             label: "Sedang",
-            class: "bg-sky-50 text-sky-600 dark:bg-sky-950/40 dark:text-sky-400 border-sky-200 dark:border-sky-800",
+            class: "bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400 border-amber-200 dark:border-amber-800",
         },
         low: {
             label: "Rendah",
-            class: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 border-slate-200 dark:border-slate-700",
+            class: "bg-sky-50 text-sky-600 dark:bg-sky-950/40 dark:text-sky-400 border-sky-200 dark:border-sky-800",
         },
     };
 
@@ -188,8 +188,9 @@ export default function TasksIndex({
                                     </p>
                                     <div className="space-y-2 md:grid md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 md:gap-3.5 md:space-y-0">
                                         {pendingTasks.map((task) => {
+                                            const autoInfo = getAutoPriorityInfo(task.due_date);
                                             const priority =
-                                                priorityBadges[task.priority] ||
+                                                priorityBadges[task.priority || autoInfo.level] ||
                                                 priorityBadges.medium;
                                             return (
                                                 <div
@@ -227,7 +228,8 @@ export default function TasksIndex({
                                                                     <span>
                                                                         {formatShortDate(
                                                                             task.due_date,
-                                                                        )}
+                                                                        )}{" "}
+                                                                        ({autoInfo.hint})
                                                                     </span>
                                                                 </span>
                                                             )}

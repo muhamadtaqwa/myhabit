@@ -3,7 +3,7 @@ import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Calendar, Check, MoreVertical } from 'lucide-react-native';
 import { useTheme } from '../context/ThemeContext';
-import { formatShortDate } from '../utils/date';
+import { formatShortDate, getAutoPriorityInfo } from '../utils/date';
 
 const PRIORITY_STYLE = {
     high: { label: 'Tinggi', bg: 'rgba(244,63,94,0.12)', text: '#f43f5e' },
@@ -14,7 +14,9 @@ const PRIORITY_STYLE = {
 export function TaskCard({ task, onToggle, onEdit, onDelete }) {
     const { colors } = useTheme();
     const isCompleted = Boolean(task.is_completed);
-    const priority = PRIORITY_STYLE[task.priority] || PRIORITY_STYLE.medium;
+    const autoInfo = getAutoPriorityInfo(task.due_date);
+    const priorityKey = task.due_date ? autoInfo.level : task.priority;
+    const priority = PRIORITY_STYLE[priorityKey] || PRIORITY_STYLE.medium;
 
     const openMenu = () => {
         Alert.alert(task.title, 'Pilih aksi untuk tugas ini', [
@@ -99,7 +101,7 @@ export function TaskCard({ task, onToggle, onEdit, onDelete }) {
                             <View style={styles.dueRow}>
                                 <Calendar size={11} color={colors.textMuted} />
                                 <Text style={[styles.dueText, { color: colors.textMuted }]}>
-                                    {formatShortDate(task.due_date)}
+                                    {formatShortDate(task.due_date)} ({autoInfo.hint})
                                 </Text>
                             </View>
                         ) : null}
