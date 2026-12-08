@@ -104,7 +104,15 @@ class FinanceApiTest extends TestCase
             'title' => '',
             'transaction_date' => 'not-a-date',
         ])->assertStatus(422)
-          ->assertJsonValidationErrors(['amount', 'category', 'title', 'transaction_date']);
+          ->assertJsonValidationErrors(['amount', 'title', 'transaction_date']);
+
+        // Creating without category succeeds and defaults cleanly
+        $this->postJson('/api/v1/finance', [
+            'type' => 'expense',
+            'amount' => 12000,
+            'title' => 'Es Teh',
+            'transaction_date' => Carbon::today()->toDateString(),
+        ])->assertCreated()->assertJsonPath('transaction.category', 'Lainnya');
 
         // Cross-user isolation
         $this->putJson("/api/v1/finance/{$tx->id}", [

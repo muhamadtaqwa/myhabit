@@ -77,8 +77,6 @@ export default function FinanceIndex({
         month_expense: 0,
         month_net: 0,
     },
-    categoryBreakdown = [],
-    categories = { expense: [], income: [] },
 }) {
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [editingTransaction, setEditingTransaction] = useState(null);
@@ -222,38 +220,6 @@ export default function FinanceIndex({
                         </span>
                     </div>
 
-                    {/* Category Breakdown (if any expenses this month) */}
-                    {categoryBreakdown.length > 0 && activeType !== 'income' && (
-                        <div className="p-3 rounded-2xl bg-white dark:bg-[#131d36] border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-2">
-                            <h2 className="text-xs font-extrabold text-slate-700 dark:text-slate-200">
-                                Ringkasan Pengeluaran per Kategori
-                            </h2>
-                            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
-                                {categoryBreakdown.map((item) => (
-                                    <div key={item.category} className="space-y-1">
-                                        <div className="flex items-center justify-between text-xs">
-                                            <span className="font-bold text-slate-700 dark:text-slate-200 truncate pr-2">
-                                                {item.category}
-                                            </span>
-                                            <span className="font-bold text-slate-500 dark:text-slate-400 shrink-0">
-                                                {formatRupiah(item.total)} ({item.percentage}%)
-                                            </span>
-                                        </div>
-                                        <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                                            <div
-                                                className="h-full rounded-full"
-                                                style={{
-                                                    width: `${Math.max(4, item.percentage)}%`,
-                                                    backgroundColor: item.color,
-                                                }}
-                                            />
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-
                     {/* Transactions List */}
                     {transactions.length === 0 ? (
                         <div className="py-8 px-5 text-center bg-white dark:bg-[#131d36] rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex flex-col items-center">
@@ -304,7 +270,9 @@ export default function FinanceIndex({
                                                     {tx.title}
                                                 </h3>
                                                 <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                                                    {tx.category} • {formatShortDate(tx.transaction_date)}
+                                                    {tx.notes
+                                                        ? `${formatShortDate(tx.transaction_date)} • ${tx.notes}`
+                                                        : formatShortDate(tx.transaction_date)}
                                                 </p>
                                             </div>
                                         </div>
@@ -360,7 +328,6 @@ export default function FinanceIndex({
                 open={drawerOpen}
                 onOpenChange={setDrawerOpen}
                 transaction={editingTransaction}
-                categories={categories}
             />
         </AppLayout>
     );

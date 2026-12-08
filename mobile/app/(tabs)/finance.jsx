@@ -58,9 +58,6 @@ export default function FinanceScreen() {
         month_expense: 0,
         month_net: 0,
     });
-    const [categoryBreakdown, setCategoryBreakdown] = useState([]);
-    const [categories, setCategories] = useState({ expense: [], income: [] });
-
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const [modalVisible, setModalVisible] = useState(false);
@@ -81,8 +78,6 @@ export default function FinanceScreen() {
                     month_net: 0,
                 }
             );
-            setCategoryBreakdown(data.categoryBreakdown || []);
-            if (data.categories) setCategories(data.categories);
             if (data.monthLabel) setMonthLabel(data.monthLabel);
             if (data.selectedMonth) {
                 selectedMonthRef.current = data.selectedMonth;
@@ -342,68 +337,6 @@ export default function FinanceScreen() {
                         })}
                     </View>
 
-                    {/* Category Breakdown */}
-                    {categoryBreakdown.length > 0 && activeType !== 'income' && (
-                        <View
-                            style={[
-                                styles.card,
-                                { backgroundColor: colors.surface, borderColor: colors.border },
-                            ]}
-                        >
-                            <Text
-                                style={[
-                                    styles.sectionTitle,
-                                    { color: colors.text, marginBottom: 10 },
-                                ]}
-                            >
-                                Pengeluaran per Kategori
-                            </Text>
-                            <View style={{ gap: 9 }}>
-                                {categoryBreakdown.map((item) => (
-                                    <View key={item.category}>
-                                        <View style={styles.distHeader}>
-                                            <Text
-                                                style={{
-                                                    fontSize: 12,
-                                                    fontWeight: '700',
-                                                    color: colors.text,
-                                                }}
-                                            >
-                                                {item.category}
-                                            </Text>
-                                            <Text
-                                                style={{
-                                                    fontSize: 11.5,
-                                                    fontWeight: '700',
-                                                    color: colors.textMuted,
-                                                }}
-                                            >
-                                                {formatRupiah(item.total)} ({item.percentage}%)
-                                            </Text>
-                                        </View>
-                                        <View
-                                            style={[
-                                                styles.distTrack,
-                                                { backgroundColor: colors.surfaceAlt },
-                                            ]}
-                                        >
-                                            <View
-                                                style={[
-                                                    styles.distFill,
-                                                    {
-                                                        width: `${Math.max(4, item.percentage)}%`,
-                                                        backgroundColor:
-                                                            item.color || colors.primary,
-                                                    },
-                                                ]}
-                                            />
-                                        </View>
-                                    </View>
-                                ))}
-                            </View>
-                        </View>
-                    )}
-
                     {/* Transactions List */}
                     {transactions.length === 0 ? (
                         <View
@@ -474,8 +407,9 @@ export default function FinanceScreen() {
                                                         { color: colors.textMuted },
                                                     ]}
                                                 >
-                                                    {tx.category} •{' '}
-                                                    {formatShortDate(tx.transaction_date)}
+                                                    {tx.notes
+                                                        ? `${formatShortDate(tx.transaction_date)} • ${tx.notes}`
+                                                        : formatShortDate(tx.transaction_date)}
                                                 </Text>
                                             </View>
                                         </View>
@@ -507,7 +441,6 @@ export default function FinanceScreen() {
             <TransactionFormModal
                 visible={modalVisible}
                 transaction={editingTransaction}
-                categories={categories}
                 onClose={() => setModalVisible(false)}
                 onSave={handleSave}
             />
@@ -610,11 +543,7 @@ const styles = StyleSheet.create({
         borderRadius: 999,
         borderWidth: 1,
     },
-    card: { borderRadius: 16, borderWidth: 1, padding: 11 },
     sectionTitle: { fontSize: 12, fontWeight: '800', paddingHorizontal: 2 },
-    distHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 3 },
-    distTrack: { height: 6, borderRadius: 999, overflow: 'hidden' },
-    distFill: { height: '100%', borderRadius: 999 },
     emptyCard: {
         borderRadius: 18,
         borderWidth: 1,

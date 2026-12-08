@@ -48,7 +48,12 @@ class FinanceController extends Controller
     {
         $this->authorizeTransaction($transaction, $request->user());
 
-        $transaction->update($request->validated());
+        $data = $request->validated();
+        if (empty($data['category'])) {
+            $data['category'] = $transaction->category ?: 'Lainnya';
+        }
+
+        $transaction->update($data);
 
         return redirect()->back()->with('success', 'Catatan keuangan berhasil diperbarui.');
     }

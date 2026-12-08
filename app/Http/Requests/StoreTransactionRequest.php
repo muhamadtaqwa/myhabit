@@ -16,7 +16,7 @@ class StoreTransactionRequest extends FormRequest
         return [
             'type' => ['required', 'in:income,expense'],
             'amount' => ['required', 'integer', 'min:1', 'max:999999999999'],
-            'category' => ['required', 'string', 'max:60'],
+            'category' => ['nullable', 'string', 'max:60'],
             'title' => ['required', 'string', 'max:180'],
             'notes' => ['nullable', 'string', 'max:500'],
             'transaction_date' => ['required', 'date'],

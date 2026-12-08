@@ -7,7 +7,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/Components/ui/Dialog';
-import { ArrowDownLeft, ArrowUpRight, Calendar, Tag } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Calendar } from 'lucide-react';
 import { cn, getLocalTodayDateString } from '@/lib/utils';
 
 const QUICK_AMOUNTS = [
@@ -22,14 +22,12 @@ export function TransactionFormDrawer({
     open,
     onOpenChange,
     transaction = null,
-    categories = { expense: [], income: [] },
 }) {
     const isEditing = Boolean(transaction);
 
     const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm({
         type: 'expense',
         amount: '',
-        category: 'Makanan & Minuman',
         title: '',
         notes: '',
         transaction_date: getLocalTodayDateString(),
@@ -40,7 +38,6 @@ export function TransactionFormDrawer({
             setData({
                 type: transaction.type || 'expense',
                 amount: String(transaction.amount ?? ''),
-                category: transaction.category || 'Lainnya',
                 title: transaction.title || '',
                 notes: transaction.notes || '',
                 transaction_date: transaction.transaction_date
@@ -52,7 +49,6 @@ export function TransactionFormDrawer({
             setData({
                 type: 'expense',
                 amount: '',
-                category: categories.expense?.[0]?.name || 'Makanan & Minuman',
                 title: '',
                 notes: '',
                 transaction_date: getLocalTodayDateString(),
@@ -61,17 +57,8 @@ export function TransactionFormDrawer({
         clearErrors();
     }, [transaction, open]);
 
-    const currentCategories =
-        data.type === 'income' ? categories.income || [] : categories.expense || [];
-
     const handleTypeSwitch = (nextType) => {
-        const list = nextType === 'income' ? categories.income || [] : categories.expense || [];
-        const stillExists = list.some((c) => c.name === data.category);
-        setData((prev) => ({
-            ...prev,
-            type: nextType,
-            category: stillExists ? prev.category : list[0]?.name || 'Lainnya',
-        }));
+        setData('type', nextType);
     };
 
     const handleSubmit = (e) => {
@@ -199,39 +186,6 @@ export function TransactionFormDrawer({
                         {errors.title && (
                             <p className="mt-1 text-xs text-rose-500 font-semibold">
                                 {errors.title}
-                            </p>
-                        )}
-                    </div>
-
-                    {/* Category */}
-                    <div>
-                        <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
-                            <Tag className="w-3 h-3 text-sky-500" />
-                            <span>Kategori</span>
-                        </label>
-                        <div className="flex flex-wrap gap-1">
-                            {currentCategories.map((cat) => {
-                                const active = data.category === cat.name;
-                                return (
-                                    <button
-                                        key={cat.name}
-                                        type="button"
-                                        onClick={() => setData('category', cat.name)}
-                                        className={cn(
-                                            'px-2.5 py-1 rounded-lg border text-[11px] font-bold transition active:scale-95',
-                                            active
-                                                ? 'bg-sky-500 text-white border-sky-500 shadow-sm shadow-sky-500/25'
-                                                : 'bg-slate-50 dark:bg-slate-900/50 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-sky-300'
-                                        )}
-                                    >
-                                        {cat.name}
-                                    </button>
-                                );
-                            })}
-                        </div>
-                        {errors.category && (
-                            <p className="mt-1 text-xs text-rose-500 font-semibold">
-                                {errors.category}
                             </p>
                         )}
                     </div>

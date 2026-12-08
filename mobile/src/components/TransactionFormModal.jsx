@@ -27,7 +27,6 @@ const QUICK_AMOUNTS = [
 export function TransactionFormModal({
     visible,
     transaction = null,
-    categories = { expense: [], income: [] },
     onClose,
     onSave,
 }) {
@@ -37,7 +36,6 @@ export function TransactionFormModal({
     const [type, setType] = useState('expense');
     const [amount, setAmount] = useState('');
     const [title, setTitle] = useState('');
-    const [category, setCategory] = useState('Makanan & Minuman');
     const [transactionDate, setTransactionDate] = useState(getTodayDateString());
     const [notes, setNotes] = useState('');
     const [saving, setSaving] = useState(false);
@@ -48,7 +46,6 @@ export function TransactionFormModal({
             setType(transaction.type || 'expense');
             setAmount(String(transaction.amount ?? ''));
             setTitle(transaction.title || '');
-            setCategory(transaction.category || 'Lainnya');
             setTransactionDate(
                 transaction.transaction_date
                     ? String(transaction.transaction_date).split('T')[0]
@@ -59,22 +56,14 @@ export function TransactionFormModal({
             setType('expense');
             setAmount('');
             setTitle('');
-            setCategory(categories.expense?.[0]?.name || 'Makanan & Minuman');
             setTransactionDate(getTodayDateString());
             setNotes('');
         }
         setError('');
-    }, [transaction, visible, categories.expense]);
-
-    const currentCategories =
-        type === 'income' ? categories.income || [] : categories.expense || [];
+    }, [transaction, visible]);
 
     const handleSwitchType = (nextType) => {
         setType(nextType);
-        const list = nextType === 'income' ? categories.income || [] : categories.expense || [];
-        if (!list.some((c) => c.name === category)) {
-            setCategory(list[0]?.name || 'Lainnya');
-        }
     };
 
     const handleSubmit = async () => {
@@ -100,7 +89,7 @@ export function TransactionFormModal({
                 {
                     type,
                     amount: numericAmount,
-                    category: category || 'Lainnya',
+                    category: transaction?.category || 'Lainnya',
                     title: title.trim(),
                     notes: notes.trim() || null,
                     transaction_date: trimmedDate,
@@ -263,40 +252,6 @@ export function TransactionFormModal({
                             ]}
                         />
 
-                        <Text style={[styles.label, { color: colors.textSecondary }]}>Kategori</Text>
-                        <View style={styles.catGrid}>
-                            {currentCategories.map((cat) => {
-                                const active = category === cat.name;
-                                return (
-                                    <Pressable
-                                        key={cat.name}
-                                        onPress={() => setCategory(cat.name)}
-                                        style={[
-                                            styles.catChip,
-                                            {
-                                                backgroundColor: active
-                                                    ? colors.primary
-                                                    : colors.surfaceAlt,
-                                                borderColor: active
-                                                    ? colors.primary
-                                                    : colors.border,
-                                            },
-                                        ]}
-                                    >
-                                        <Text
-                                            style={{
-                                                fontSize: 12,
-                                                fontWeight: '700',
-                                                color: active ? '#ffffff' : colors.textSecondary,
-                                            }}
-                                        >
-                                            {cat.name}
-                                        </Text>
-                                    </Pressable>
-                                );
-                            })}
-                        </View>
-
                         <Text style={[styles.label, { color: colors.textSecondary }]}>
                             Tanggal (YYYY-MM-DD)
                         </Text>
@@ -417,13 +372,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: 9,
         paddingVertical: 4,
         borderRadius: 8,
-        borderWidth: 1,
-    },
-    catGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
-    catChip: {
-        paddingHorizontal: 9,
-        paddingVertical: 5,
-        borderRadius: 9,
         borderWidth: 1,
     },
     submitBtnWrap: { marginTop: 12 },

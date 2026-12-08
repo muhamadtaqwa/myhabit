@@ -142,7 +142,7 @@ class FinanceService
         return $user->transactions()->create([
             'type' => $data['type'],
             'amount' => (int) $data['amount'],
-            'category' => $data['category'],
+            'category' => ! empty($data['category']) ? $data['category'] : 'Lainnya',
             'title' => $data['title'],
             'notes' => $data['notes'] ?? null,
             'transaction_date' => $data['transaction_date'] ?? Carbon::today()->toDateString(),

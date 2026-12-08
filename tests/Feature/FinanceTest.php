@@ -56,6 +56,34 @@ class FinanceTest extends TestCase
         $this->assertDatabaseMissing('transactions', ['id' => $tx->id]);
     }
 
+    public function test_user_can_create_and_update_transaction_without_category(): void
+    {
+        $user = User::factory()->create();
+        $today = Carbon::today()->toDateString();
+
+        $this->actingAs($user)->post('/finance', [
+            'type' => 'expense',
+            'amount' => 35000,
+            'title' => 'Kopi & Roti',
+            'transaction_date' => $today,
+        ])->assertRedirect();
+
+        $tx = Transaction::where('user_id', $user->id)->first();
+        $this->assertNotNull($tx);
+        $this->assertEquals('Lainnya', $tx->category);
+        $this->assertEquals('Kopi & Roti', $tx->title);
+
+        $this->actingAs($user)->put("/finance/{$tx->id}", [
+            'type' => 'expense',
+            'amount' => 40000,
+            'title' => 'Kopi Susu',
+            'transaction_date' => $today,
+        ])->assertRedirect();
+
+        $this->assertEquals('Lainnya', $tx->fresh()->category);
+        $this->assertEquals(40000, $tx->fresh()->amount);
+    }
+
     public function test_user_cannot_modify_other_users_transaction(): void
     {
         $owner = User::factory()->create();
