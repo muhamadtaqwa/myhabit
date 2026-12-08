@@ -13,6 +13,7 @@ import {
 import {
     ArrowDownLeft,
     ArrowUpRight,
+    Calendar,
     ChevronLeft,
     ChevronRight,
     MoreVertical,
@@ -31,7 +32,7 @@ function shiftMonth(monthStr, delta) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
-export function FinanceHeader({ monthLabel, selectedMonth, onNavigateMonth, onOpenNew }) {
+export function FinanceHeader({ onOpenNew }) {
     return (
         <header className="sticky md:static top-0 z-30 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3 md:px-0 md:pt-2 md:pb-4 bg-white/80 dark:bg-[#0b132b]/80 md:bg-transparent md:dark:bg-transparent backdrop-blur-md md:backdrop-blur-none border-b border-slate-200/80 dark:border-slate-800/80 md:border-b-0">
             <div className="flex items-center justify-between gap-3">
@@ -43,27 +44,6 @@ export function FinanceHeader({ monthLabel, selectedMonth, onNavigateMonth, onOp
                         <h1 className="text-base md:text-xl font-extrabold md:font-black tracking-tight text-slate-900 dark:text-white leading-tight truncate">
                             Catatan Keuangan
                         </h1>
-                        <div className="flex items-center gap-1 mt-0.5">
-                            <button
-                                type="button"
-                                onClick={() => onNavigateMonth(shiftMonth(selectedMonth, -1))}
-                                aria-label="Bulan sebelumnya"
-                                className="p-0.5 rounded-md text-slate-500 hover:bg-slate-200/60 dark:hover:bg-slate-800"
-                            >
-                                <ChevronLeft className="w-3.5 h-3.5" />
-                            </button>
-                            <span className="text-xs font-bold text-sky-600 dark:text-sky-400 capitalize min-w-[92px] text-center">
-                                {monthLabel}
-                            </span>
-                            <button
-                                type="button"
-                                onClick={() => onNavigateMonth(shiftMonth(selectedMonth, 1))}
-                                aria-label="Bulan berikutnya"
-                                className="p-0.5 rounded-md text-slate-500 hover:bg-slate-200/60 dark:hover:bg-slate-800"
-                            >
-                                <ChevronRight className="w-3.5 h-3.5" />
-                            </button>
-                        </div>
                     </div>
                 </div>
 
@@ -142,12 +122,7 @@ export default function FinanceIndex({
     return (
         <AppLayout title="Catatan Keuangan">
             <div className="flex-1 flex flex-col">
-                <FinanceHeader
-                    monthLabel={monthLabel}
-                    selectedMonth={selectedMonth}
-                    onNavigateMonth={(m) => navigateFilter(m, activeType)}
-                    onOpenNew={handleOpenNew}
-                />
+                <FinanceHeader onOpenNew={handleOpenNew} />
 
                 <main className="flex-1 px-4 py-4 md:px-0 space-y-4">
                     {/* Hero Balance Card + Monthly Income/Expense */}
@@ -171,7 +146,7 @@ export default function FinanceIndex({
                             <div className="p-4 rounded-2xl bg-white dark:bg-[#131d36] border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex flex-col justify-between">
                                 <div className="flex items-center justify-between">
                                     <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                                        Pemasukan Bulan Ini
+                                        Pemasukan
                                     </span>
                                     <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-500 flex items-center justify-center">
                                         <TrendingUp className="w-4 h-4 stroke-[2.3]" />
@@ -185,7 +160,7 @@ export default function FinanceIndex({
                             <div className="p-4 rounded-2xl bg-white dark:bg-[#131d36] border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex flex-col justify-between">
                                 <div className="flex items-center justify-between">
                                     <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                                        Pengeluaran Bulan Ini
+                                        Pengeluaran
                                     </span>
                                     <div className="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-500 flex items-center justify-center">
                                         <TrendingDown className="w-4 h-4 stroke-[2.3]" />
@@ -196,6 +171,32 @@ export default function FinanceIndex({
                                 </p>
                             </div>
                         </div>
+                    </div>
+
+                    {/* Month Selector */}
+                    <div className="flex items-center justify-between px-3 py-2 rounded-2xl bg-white dark:bg-[#131d36] border border-slate-200/80 dark:border-slate-800/80 shadow-xs">
+                        <button
+                            type="button"
+                            onClick={() => navigateFilter(shiftMonth(selectedMonth, -1), activeType)}
+                            aria-label="Bulan sebelumnya"
+                            className="p-1.5 rounded-xl text-slate-500 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition"
+                        >
+                            <ChevronLeft className="w-4 h-4" />
+                        </button>
+                        <div className="flex items-center gap-2">
+                            <Calendar className="w-4 h-4 text-sky-500" />
+                            <span className="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-white capitalize">
+                                {monthLabel}
+                            </span>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => navigateFilter(shiftMonth(selectedMonth, 1), activeType)}
+                            aria-label="Bulan berikutnya"
+                            className="p-1.5 rounded-xl text-slate-500 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition"
+                        >
+                            <ChevronRight className="w-4 h-4" />
+                        </button>
                     </div>
 
                     {/* Filter & Category Breakdown */}

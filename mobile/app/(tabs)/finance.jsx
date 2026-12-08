@@ -15,6 +15,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import {
     ArrowDownLeft,
     ArrowUpRight,
+    Calendar,
     ChevronLeft,
     ChevronRight,
     MoreVertical,
@@ -170,17 +171,9 @@ export default function FinanceScreen() {
                     </LinearGradient>
                     <View>
                         <Text style={[styles.title, { color: colors.text }]}>Catatan Keuangan</Text>
-                        <View style={styles.monthRow}>
-                            <Pressable onPress={() => handleChangeMonth(-1)} hitSlop={8}>
-                                <ChevronLeft size={16} color={colors.textMuted} />
-                            </Pressable>
-                            <Text style={[styles.monthText, { color: colors.primary }]}>
-                                {monthLabel || selectedMonth}
-                            </Text>
-                            <Pressable onPress={() => handleChangeMonth(1)} hitSlop={8}>
-                                <ChevronRight size={16} color={colors.textMuted} />
-                            </Pressable>
-                        </View>
+                        <Text style={[styles.subtitle, { color: colors.textMuted }]}>
+                            Pantau pemasukan & pengeluaran Anda
+                        </Text>
                     </View>
                 </View>
 
@@ -286,6 +279,35 @@ export default function FinanceScreen() {
                                 {formatRupiah(summary.month_expense)}
                             </Text>
                         </View>
+                    </View>
+
+                    {/* Month Selector */}
+                    <View
+                        style={[
+                            styles.monthCard,
+                            { backgroundColor: colors.surface, borderColor: colors.border },
+                        ]}
+                    >
+                        <Pressable
+                            onPress={() => handleChangeMonth(-1)}
+                            hitSlop={10}
+                            style={[styles.monthBtn, { backgroundColor: colors.surfaceAlt }]}
+                        >
+                            <ChevronLeft size={17} color={colors.textSecondary} />
+                        </Pressable>
+                        <View style={styles.monthCenter}>
+                            <Calendar size={15} color={colors.primary} />
+                            <Text style={[styles.monthText, { color: colors.text }]}>
+                                {monthLabel || selectedMonth}
+                            </Text>
+                        </View>
+                        <Pressable
+                            onPress={() => handleChangeMonth(1)}
+                            hitSlop={10}
+                            style={[styles.monthBtn, { backgroundColor: colors.surfaceAlt }]}
+                        >
+                            <ChevronRight size={17} color={colors.textSecondary} />
+                        </Pressable>
                     </View>
 
                     {/* Filter Chips */}
@@ -513,8 +535,25 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     title: { fontSize: 18, fontWeight: '900', letterSpacing: -0.4 },
-    monthRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
-    monthText: { fontSize: 12, fontWeight: '800', textTransform: 'capitalize' },
+    subtitle: { fontSize: 12, marginTop: 1 },
+    monthCard: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        borderRadius: 16,
+        borderWidth: 1,
+        paddingHorizontal: 10,
+        paddingVertical: 8,
+    },
+    monthBtn: {
+        width: 34,
+        height: 34,
+        borderRadius: 11,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    monthCenter: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+    monthText: { fontSize: 13.5, fontWeight: '800', textTransform: 'capitalize' },
     addBtn: {
         width: 40,
         height: 40,
