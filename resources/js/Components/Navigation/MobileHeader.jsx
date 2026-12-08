@@ -52,17 +52,18 @@ export function MobileHeader() {
                         href={route("habits.manage")}
                         aria-label="Kelola Kebiasaan"
                         title="Kelola Kebiasaan"
-                        className="w-9 h-9 rounded-full bg-white/80 dark:bg-slate-800/80 backdrop-blur-md shadow-xs border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:border-sky-300 flex items-center justify-center transition"
+                        className="w-9 h-9 rounded-full bg-white/80 dark:bg-slate-800/80 backdrop-blur-md shadow-xs border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:border-sky-300 flex items-center justify-center transition active:scale-90"
                     >
                         <SlidersHorizontal className="w-4 h-4" />
                     </Link>
-                    <ThemeToggle className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md shadow-xs border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:border-sky-300" />
+                    <ThemeToggle className="w-9 h-9 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md shadow-xs border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:border-sky-300" />
 
                     <DropdownMenu>
-                        <DropdownMenuTrigger className="flex items-center gap-2 p-1.5 rounded-full bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/80 shadow-xs hover:border-sky-300 transition">
-                            <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-sky-500 to-blue-600 flex items-center justify-center text-white shadow-xs">
-                                <User className="w-4 h-4" />
-                            </div>
+                        <DropdownMenuTrigger
+                            aria-label="Menu Profil"
+                            className="w-9 h-9 rounded-full bg-gradient-to-tr from-sky-500 to-blue-600 flex items-center justify-center text-white shadow-xs hover:brightness-105 active:scale-90 transition focus:outline-none"
+                        >
+                            <User className="w-4 h-4" />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent
                             align="end"
