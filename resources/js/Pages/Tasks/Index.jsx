@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { router } from "@inertiajs/react";
+import { m } from "motion/react";
 import toast from "react-hot-toast";
 import { AppLayout } from "@/Layouts/AppLayout";
 import { ThemeToggle } from "@/Components/ui/ThemeToggle";
@@ -193,9 +194,13 @@ export default function TasksIndex({
                                                 priorityBadges[task.priority || autoInfo.level] ||
                                                 priorityBadges.medium;
                                             return (
-                                                <div
+                                                <m.div
                                                     key={task.id}
-                                                    className="px-3.5 py-2.5 rounded-2xl bg-white dark:bg-[#131d36] border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between transition hover:shadow-md"
+                                                    layout="position"
+                                                    initial={{ opacity: 0, y: 6 }}
+                                                    animate={{ opacity: 1, y: 0 }}
+                                                    transition={{ duration: 0.18, ease: "easeOut" }}
+                                                    className="px-3.5 py-2.5 rounded-2xl bg-white dark:bg-[#131d36] border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between transition-shadow hover:shadow-md"
                                                 >
                                                     <div className="flex-1 min-w-0 pr-3">
                                                         <div className="flex items-center gap-2">
@@ -272,20 +277,22 @@ export default function TasksIndex({
                                                         </DropdownMenu>
 
                                                         {/* Checkbox */}
-                                                        <button
+                                                        <m.button
                                                             type="button"
+                                                            whileTap={{ scale: 0.86 }}
+                                                            transition={{ type: "spring", stiffness: 520, damping: 24 }}
                                                             onClick={() =>
                                                                 handleToggle(
                                                                     task,
                                                                 )
                                                             }
                                                             aria-label="Tandai selesai"
-                                                            className="w-9.5 h-9.5 rounded-xl flex items-center justify-center bg-slate-50 dark:bg-slate-800/80 border-2 border-slate-200 dark:border-slate-700 hover:border-sky-400 text-slate-300 dark:text-slate-600 active:scale-90 transition"
+                                                            className="w-9.5 h-9.5 rounded-xl flex items-center justify-center bg-slate-50 dark:bg-slate-800/80 border-2 border-slate-200 dark:border-slate-700 hover:border-sky-400 text-slate-300 dark:text-slate-600 transition-colors"
                                                         >
                                                             <Check className="w-4.5 h-4.5 opacity-30 stroke-[3]" />
-                                                        </button>
+                                                        </m.button>
                                                     </div>
-                                                </div>
+                                                </m.div>
                                             );
                                         })}
                                     </div>
@@ -303,9 +310,13 @@ export default function TasksIndex({
                                     </p>
                                     <div className="space-y-2 md:grid md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 md:gap-3.5 md:space-y-0">
                                         {completedTasks.map((task) => (
-                                            <div
+                                            <m.div
                                                 key={task.id}
-                                                className="px-3.5 py-2.5 rounded-2xl bg-slate-50/70 dark:bg-[#0f172a]/40 border border-slate-200/60 dark:border-slate-800/40 opacity-75 flex items-center justify-between"
+                                                layout="position"
+                                                initial={{ opacity: 0, y: 6 }}
+                                                animate={{ opacity: 0.75, y: 0 }}
+                                                transition={{ duration: 0.18, ease: "easeOut" }}
+                                                className="px-3.5 py-2.5 rounded-2xl bg-slate-50/70 dark:bg-[#0f172a]/40 border border-slate-200/60 dark:border-slate-800/40 flex items-center justify-between"
                                             >
                                                 <div className="flex-1 min-w-0 pr-3">
                                                     <h3 className="text-sm font-bold line-through text-slate-400 dark:text-slate-500 truncate">
@@ -329,17 +340,19 @@ export default function TasksIndex({
                                                         <Trash2 className="w-4 h-4 stroke-[2]" />
                                                     </button>
 
-                                                    <button
+                                                    <m.button
                                                         type="button"
+                                                        whileTap={{ scale: 0.86 }}
+                                                        transition={{ type: "spring", stiffness: 520, damping: 24 }}
                                                         onClick={() =>
                                                             handleToggle(task)
                                                         }
-                                                        className="w-9.5 h-9.5 rounded-xl flex items-center justify-center bg-gradient-to-tr from-sky-500 to-blue-600 text-white shadow-md shadow-sky-500/30 active:scale-90 transition"
+                                                        className="w-9.5 h-9.5 rounded-xl flex items-center justify-center bg-gradient-to-tr from-sky-500 to-blue-600 text-white shadow-md shadow-sky-500/30"
                                                     >
                                                         <Check className="w-4.5 h-4.5 stroke-[3]" />
-                                                    </button>
+                                                    </m.button>
                                                 </div>
-                                            </div>
+                                            </m.div>
                                         ))}
                                     </div>
                                 </div>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { router } from '@inertiajs/react';
+import { m } from 'motion/react';
 import { cn } from '@/lib/utils';
 
 export function DateStrip({ dateStrip = [], selectedDate }) {
@@ -28,16 +29,23 @@ export function DateStrip({ dateStrip = [], selectedDate }) {
                         type="button"
                         onClick={() => handleSelectDate(item.date)}
                         className={cn(
-                            'flex flex-col items-center justify-center flex-1 min-w-[48px] py-2.5 rounded-2xl transition-all duration-200 active:scale-95 text-center',
+                            'relative flex flex-col items-center justify-center flex-1 min-w-[48px] py-2.5 rounded-2xl transition-colors duration-150 active:scale-95 text-center',
                             isSelected
-                                ? 'bg-gradient-to-b from-blue-600 to-sky-500 text-white shadow-lg shadow-sky-500/30 ring-2 ring-sky-400/20 scale-[1.03]'
+                                ? 'text-white scale-[1.03]'
                                 : 'bg-white dark:bg-[#131d36] text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800/80 shadow-xs hover:border-sky-300'
                         )}
                     >
+                        {isSelected && (
+                            <m.span
+                                layoutId="date-strip-active-pill"
+                                transition={{ type: 'spring', stiffness: 440, damping: 32 }}
+                                className="absolute inset-0 rounded-2xl bg-gradient-to-b from-blue-600 to-sky-500 shadow-lg shadow-sky-500/30 ring-2 ring-sky-400/20"
+                            />
+                        )}
                         {/* Day name */}
                         <span
                             className={cn(
-                                'text-[10px] font-bold',
+                                'relative z-10 text-[10px] font-bold',
                                 isSelected
                                     ? 'text-sky-100'
                                     : 'text-slate-400 dark:text-slate-500'
@@ -49,7 +57,7 @@ export function DateStrip({ dateStrip = [], selectedDate }) {
                         {/* Day number */}
                         <span
                             className={cn(
-                                'text-sm font-extrabold my-1',
+                                'relative z-10 text-sm font-extrabold my-1',
                                 isSelected
                                     ? 'text-white'
                                     : item.is_today
@@ -61,7 +69,7 @@ export function DateStrip({ dateStrip = [], selectedDate }) {
                         </span>
 
                         {/* Status indicator dot */}
-                        <div className="h-1.5 flex items-center justify-center">
+                        <div className="relative z-10 h-1.5 flex items-center justify-center">
                             {isCompletedAll ? (
                                 <span
                                     className={cn(

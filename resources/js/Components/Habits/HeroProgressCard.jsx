@@ -1,4 +1,5 @@
 import React from "react";
+import { m } from "motion/react";
 import { Calendar, CheckCircle2, Flame, TrendingUp } from "lucide-react";
 import { formatIndonesianDate } from "@/lib/utils";
 
@@ -45,9 +46,15 @@ export function HeroProgressCard({
                 </div>
 
                 <div className="text-right">
-                    <span className="text-2xl font-black tracking-tighter">
+                    <m.span
+                        key={percentage === 100 && total > 0 ? "all-done" : "progress"}
+                        initial={percentage === 100 && total > 0 ? { scale: 0.85 } : false}
+                        animate={{ scale: 1 }}
+                        transition={{ type: "spring", stiffness: 420, damping: 18 }}
+                        className="inline-block text-2xl font-black tracking-tighter"
+                    >
                         {percentage}%
-                    </span>
+                    </m.span>
                 </div>
             </div>
 

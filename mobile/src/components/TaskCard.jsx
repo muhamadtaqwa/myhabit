@@ -1,5 +1,12 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, {
+    FadeInDown,
+    LinearTransition,
+    useAnimatedStyle,
+    useSharedValue,
+    withSpring,
+} from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Calendar, Check, MoreVertical } from 'lucide-react-native';
 import { useTheme } from '../context/ThemeContext';
@@ -14,6 +21,16 @@ const PRIORITY_STYLE = {
 export function TaskCard({ task, onToggle, onEdit, onDelete }) {
     const { colors } = useTheme();
     const isCompleted = Boolean(task.is_completed);
+    const checkScale = useSharedValue(1);
+    useEffect(() => {
+        checkScale.value = 0.86;
+        checkScale.value = withSpring(1, { damping: 14, stiffness: 320 });
+    }, [isCompleted]);
+
+    const checkAnimStyle = useAnimatedStyle(() => ({
+        transform: [{ scale: checkScale.value }],
+    }));
+
     const autoInfo = getAutoPriorityInfo(task.due_date);
     const priorityKey = task.due_date ? autoInfo.level : task.priority;
     const priority = PRIORITY_STYLE[priorityKey] || PRIORITY_STYLE.medium;
@@ -35,7 +52,9 @@ export function TaskCard({ task, onToggle, onEdit, onDelete }) {
     };
 
     return (
-        <View
+        <Animated.View
+            entering={FadeInDown.duration(180)}
+            layout={LinearTransition.springify().damping(18).stiffness(220)}
             style={[
                 styles.card,
                 {
@@ -46,25 +65,36 @@ export function TaskCard({ task, onToggle, onEdit, onDelete }) {
             ]}
         >
             <View style={styles.leftRow}>
-                <Pressable onPress={() => onToggle?.(task)} hitSlop={6}>
-                    {isCompleted ? (
-                        <LinearGradient
-                            colors={['#10b981', '#059669']}
-                            style={styles.checkboxChecked}
-                        >
-                            <Check size={16} color="#ffffff" strokeWidth={3} />
-                        </LinearGradient>
-                    ) : (
-                        <View
-                            style={[
-                                styles.checkboxUnchecked,
-                                {
-                                    backgroundColor: colors.surfaceAlt,
-                                    borderColor: colors.border,
-                                },
-                            ]}
-                        />
-                    )}
+                <Pressable
+                    onPress={() => onToggle?.(task)}
+                    onPressIn={() => {
+                        checkScale.value = withSpring(0.86, { damping: 16, stiffness: 380 });
+                    }}
+                    onPressOut={() => {
+                        checkScale.value = withSpring(1, { damping: 14, stiffness: 320 });
+                    }}
+                    hitSlop={6}
+                >
+                    <Animated.View style={checkAnimStyle}>
+                        {isCompleted ? (
+                            <LinearGradient
+                                colors={['#10b981', '#059669']}
+                                style={styles.checkboxChecked}
+                            >
+                                <Check size={16} color="#ffffff" strokeWidth={3} />
+                            </LinearGradient>
+                        ) : (
+                            <View
+                                style={[
+                                    styles.checkboxUnchecked,
+                                    {
+                                        backgroundColor: colors.surfaceAlt,
+                                        borderColor: colors.border,
+                                    },
+                                ]}
+                            />
+                        )}
+                    </Animated.View>
                 </Pressable>
 
                 <View style={styles.content}>
@@ -112,7 +142,7 @@ export function TaskCard({ task, onToggle, onEdit, onDelete }) {
             <Pressable onPress={openMenu} hitSlop={8} style={styles.menuBtn}>
                 <MoreVertical size={18} color={colors.textFaint} />
             </Pressable>
-        </View>
+        </Animated.View>
     );
 }
 

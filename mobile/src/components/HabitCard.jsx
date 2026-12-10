@@ -1,5 +1,12 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, {
+    FadeInDown,
+    LinearTransition,
+    useAnimatedStyle,
+    useSharedValue,
+    withSpring,
+} from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Check, Clock, Flame, Moon, MoreVertical, Sun, SunMedium } from 'lucide-react-native';
 import { useTheme } from '../context/ThemeContext';
@@ -15,6 +22,16 @@ const TIME_META = {
 export function HabitCard({ habit, onToggle, onEdit, onArchive, onDelete, isToggling = false }) {
     const { colors } = useTheme();
     const isCompleted = Boolean(habit.is_completed);
+    const checkScale = useSharedValue(1);
+    useEffect(() => {
+        checkScale.value = 0.86;
+        checkScale.value = withSpring(1, { damping: 14, stiffness: 320 });
+    }, [isCompleted]);
+
+    const checkAnimStyle = useAnimatedStyle(() => ({
+        transform: [{ scale: checkScale.value }],
+    }));
+
     const accentColor = habit.color || '#0284c7';
     const timeInfo = TIME_META[habit.time_of_day] || TIME_META.anytime;
     const TimeIcon = timeInfo.icon;
@@ -44,7 +61,9 @@ export function HabitCard({ habit, onToggle, onEdit, onArchive, onDelete, isTogg
     };
 
     return (
-        <View
+        <Animated.View
+            entering={FadeInDown.duration(180)}
+            layout={LinearTransition.springify().damping(18).stiffness(220)}
             style={[
                 styles.card,
                 {
@@ -112,35 +131,42 @@ export function HabitCard({ habit, onToggle, onEdit, onArchive, onDelete, isTogg
 
                 <Pressable
                     onPress={() => onToggle?.(habit)}
+                    onPressIn={() => {
+                        checkScale.value = withSpring(0.86, { damping: 16, stiffness: 380 });
+                    }}
+                    onPressOut={() => {
+                        checkScale.value = withSpring(1, { damping: 14, stiffness: 320 });
+                    }}
                     disabled={isToggling}
                     accessibilityLabel={`Tandai ${habit.title}`}
-                    style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
                 >
-                    {isCompleted ? (
-                        <LinearGradient
-                            colors={['#0ea5e9', '#2563eb']}
-                            start={{ x: 0, y: 1 }}
-                            end={{ x: 1, y: 0 }}
-                            style={styles.checkboxChecked}
-                        >
-                            <Check size={18} color="#ffffff" strokeWidth={3} />
-                        </LinearGradient>
-                    ) : (
-                        <View
-                            style={[
-                                styles.checkboxUnchecked,
-                                {
-                                    backgroundColor: colors.surfaceAlt,
-                                    borderColor: colors.border,
-                                },
-                            ]}
-                        >
-                            <Check size={16} color={colors.textFaint} strokeWidth={2.5} />
-                        </View>
-                    )}
+                    <Animated.View style={checkAnimStyle}>
+                        {isCompleted ? (
+                            <LinearGradient
+                                colors={['#0ea5e9', '#2563eb']}
+                                start={{ x: 0, y: 1 }}
+                                end={{ x: 1, y: 0 }}
+                                style={styles.checkboxChecked}
+                            >
+                                <Check size={18} color="#ffffff" strokeWidth={3} />
+                            </LinearGradient>
+                        ) : (
+                            <View
+                                style={[
+                                    styles.checkboxUnchecked,
+                                    {
+                                        backgroundColor: colors.surfaceAlt,
+                                        borderColor: colors.border,
+                                    },
+                                ]}
+                            >
+                                <Check size={16} color={colors.textFaint} strokeWidth={2.5} />
+                            </View>
+                        )}
+                    </Animated.View>
                 </Pressable>
             </View>
-        </View>
+        </Animated.View>
     );
 }
 

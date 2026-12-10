@@ -29,6 +29,7 @@
         "@radix-ui/react-tabs": "^1.2.1",
         "clsx": "^2.1.1",
         "lucide-react": "^1.63.0",
+        "motion": "^15.0.2",
         "react-hot-toast": "^2.6.1",
         "tailwind-merge": "^3.7.0"
     }

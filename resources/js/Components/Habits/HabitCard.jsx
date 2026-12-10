@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { router } from '@inertiajs/react';
+import { m } from 'motion/react';
 import toast from 'react-hot-toast';
 import { HabitIcon } from '@/lib/icons';
 import { StreakBadge } from '@/Components/Habits/StreakBadge';
@@ -93,9 +94,13 @@ export function HabitCard({ habit, selectedDate, onEdit }) {
     const TimeIconComponent = timeInfo.icon;
 
     return (
-        <div
+        <m.div
+            layout="position"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
             className={cn(
-                'group relative flex items-center justify-between px-3.5 py-2.5 rounded-2xl border transition-all duration-200',
+                'group relative flex items-center justify-between px-3.5 py-2.5 rounded-2xl border transition-colors duration-200',
                 isCompleted
                     ? 'bg-slate-50/80 dark:bg-[#0f172a]/40 border-slate-200/60 dark:border-slate-800/40 opacity-75'
                     : 'bg-white dark:bg-[#131d36] border-slate-200/80 dark:border-slate-800/80 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-md hover:border-sky-200 dark:hover:border-sky-800/50'
@@ -177,26 +182,36 @@ export function HabitCard({ habit, selectedDate, onEdit }) {
                 </DropdownMenu>
 
                 {/* Touch-Friendly Checkbox (Tactile Modern Button) */}
-                <button
+                <m.button
                     type="button"
                     onClick={handleToggle}
                     disabled={isUpdating}
+                    whileTap={{ scale: 0.86 }}
+                    transition={{ type: 'spring', stiffness: 520, damping: 24 }}
                     aria-label={`Tandai ${habit.title} ${isCompleted ? 'belum selesai' : 'selesai'}`}
                     className={cn(
-                        'w-9.5 h-9.5 rounded-xl flex items-center justify-center transition-all duration-200 active:scale-90',
+                        'w-9.5 h-9.5 rounded-xl flex items-center justify-center transition-colors duration-200',
                         isCompleted
                             ? 'bg-gradient-to-tr from-sky-500 to-blue-600 text-white shadow-md shadow-sky-500/30 ring-2 ring-sky-400/20'
                             : 'bg-slate-50 dark:bg-slate-800/80 text-slate-300 dark:text-slate-600 hover:border-sky-300 hover:bg-sky-50/50 dark:hover:bg-sky-950/20 border-2 border-slate-200 dark:border-slate-700'
                     )}
                 >
-                    <Check
-                        className={cn(
-                            'w-4.5 h-4.5 transition-transform duration-200 stroke-[3]',
-                            isCompleted ? 'scale-100' : 'scale-75 opacity-30'
-                        )}
-                    />
-                </button>
+                    <m.span
+                        key={isCompleted ? 'checked' : 'unchecked'}
+                        initial={false}
+                        animate={{ scale: isCompleted ? [0.65, 1.12, 1] : 0.85 }}
+                        transition={{ type: 'spring', stiffness: 520, damping: 20 }}
+                        className="flex items-center justify-center"
+                    >
+                        <Check
+                            className={cn(
+                                'w-4.5 h-4.5 stroke-[3]',
+                                isCompleted ? 'opacity-100' : 'opacity-30'
+                            )}
+                        />
+                    </m.span>
+                </m.button>
             </div>
-        </div>
+        </m.div>
     );
 }
