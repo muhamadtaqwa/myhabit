@@ -1,7 +1,8 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
     ActivityIndicator,
     Alert,
+    Pressable,
     RefreshControl,
     ScrollView,
     StyleSheet,
@@ -11,9 +12,11 @@ import {
 import { useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Award, BarChart3, CheckCircle, CheckSquare, Flame, Target } from 'lucide-react-native';
+import Svg, { Circle } from 'react-native-svg';
+import { Award, BarChart3, CalendarDays, CheckCircle, CheckSquare, Flame, Target, Wallet } from 'lucide-react-native';
 import { statsApi } from '../../src/api/endpoints';
 import { useTheme } from '../../src/context/ThemeContext';
+import { formatRupiah } from '../../src/utils/currency';
 import { HabitIcon } from '../../src/utils/icons';
 
 export default function StatsScreen() {
@@ -42,9 +45,60 @@ export default function StatsScreen() {
     );
 
     const metrics = stats?.metrics || {};
+    const finance = stats?.finance || {};
+    const monthlyTrend = finance.monthly_trend || [];
+    const maxFinanceBar = Math.max(
+        1,
+        ...monthlyTrend.flatMap((m) => [m.income || 0, m.expense || 0])
+    );
+    const hasFinanceData =
+        (finance.total_count || 0) > 0 ||
+        (finance.balance || 0) !== 0 ||
+        monthlyTrend.some((m) => (m.income || 0) > 0 || (m.expense || 0) > 0);
     const weeklyMatrix = stats?.weeklyMatrix || [];
+    const heatmap30 = stats?.heatmap30 || [];
+    const [selectedHeatIdx, setSelectedHeatIdx] = useState(0);
+    useEffect(() => {
+        if (heatmap30.length > 0) {
+            const idx = heatmap30.findIndex((d) => d.is_today);
+            setSelectedHeatIdx(idx >= 0 ? idx : heatmap30.length - 1);
+        }
+    }, [stats]);
+    const activeHeatDay = heatmap30[selectedHeatIdx] || heatmap30[heatmap30.length - 1] || null;
     const timeDistribution = stats?.timeDistribution || [];
     const habits = stats?.habits || [];
+
+    // Task Donut Geometry
+    const taskTotal = metrics.tasks_total || 0;
+    const taskCompleted = metrics.tasks_completed || 0;
+    const taskHigh = metrics.tasks_high || 0;
+    const taskMed = metrics.tasks_medium || 0;
+    const taskLow = metrics.tasks_low || 0;
+    const taskSegments = [
+        { key: 'done', count: taskCompleted, color: colors.emerald },
+        { key: 'high', count: taskHigh, color: colors.rose },
+        { key: 'med', count: taskMed, color: colors.amber },
+        { key: 'low', count: taskLow, color: colors.primary },
+    ].filter((s) => s.count > 0);
+    const taskDonutSize = 84;
+    const taskStroke = 10;
+    const taskRadius = (taskDonutSize - taskStroke) / 2;
+    const taskCirc = 2 * Math.PI * taskRadius;
+
+    // Finance Ring Gauge Geometry
+    const monthIncome = finance.month_income || 0;
+    const monthExpense = finance.month_expense || 0;
+    const spentPct =
+        monthIncome > 0
+            ? Math.min(100, Math.round((monthExpense / monthIncome) * 100))
+            : monthExpense > 0
+              ? 100
+              : 0;
+    const finRingSize = 84;
+    const finRingStroke = 10;
+    const finRadius = (finRingSize - finRingStroke) / 2;
+    const finCirc = 2 * Math.PI * finRadius;
+    const finExpenseDash = (spentPct / 100) * finCirc;
 
     return (
         <SafeAreaView edges={['top']} style={[styles.safe, { backgroundColor: colors.background }]}>
@@ -213,8 +267,8 @@ export default function StatsScreen() {
                         </View>
                     )}
 
-                    {/* Task Snapshot */}
-                    {(metrics.tasks_total || 0) > 0 && (
+                    {/* 30-Day Habit Consistency Heatmap */}
+                    {heatmap30.length > 0 && (
                         <View
                             style={[
                                 styles.card,
@@ -222,37 +276,424 @@ export default function StatsScreen() {
                             ]}
                         >
                             <View style={styles.cardHeader}>
-                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                                    <CheckSquare size={16} color={colors.violet} />
+                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+                                    <CalendarDays size={15} color={colors.emerald} />
                                     <Text style={[styles.cardTitle, { color: colors.text }]}>
-                                        Progres Tugas
+                                        Heatmap 30 Hari
                                     </Text>
                                 </View>
-                                <Text style={[styles.cardBadge, { color: colors.violet }]}>
-                                    {metrics.tasks_rate || 0}%
-                                </Text>
+                                {activeHeatDay && (
+                                    <Text style={{ fontSize: 11, fontWeight: '700', color: colors.primary }}>
+                                        {activeHeatDay.label} • {activeHeatDay.completed}/{activeHeatDay.total} (
+                                        {activeHeatDay.percentage}%)
+                                    </Text>
+                                )}
                             </View>
-                            <View
-                                style={[
-                                    styles.distTrack,
-                                    { backgroundColor: colors.surfaceAlt, marginTop: 8 },
-                                ]}
-                            >
-                                <View
-                                    style={[
-                                        styles.distFill,
-                                        {
-                                            width: `${metrics.tasks_rate || 0}%`,
-                                            backgroundColor: colors.violet,
-                                        },
-                                    ]}
-                                />
+                            <View style={styles.heatmapGrid}>
+                                {heatmap30.map((day, idx) => {
+                                    const bg =
+                                        day.total === 0 || day.percentage <= 0
+                                            ? colors.surfaceAlt
+                                            : day.percentage < 40
+                                              ? '#bae6fd'
+                                              : day.percentage < 80
+                                                ? '#38bdf8'
+                                                : day.percentage < 100
+                                                  ? '#2563eb'
+                                                  : colors.emerald;
+                                    const txtColor =
+                                        day.total === 0 || day.percentage <= 0
+                                            ? colors.textMuted
+                                            : day.percentage < 40
+                                              ? '#075985'
+                                              : '#ffffff';
+                                    const selected = idx === selectedHeatIdx;
+                                    return (
+                                        <Pressable
+                                            key={day.date}
+                                            onPress={() => setSelectedHeatIdx(idx)}
+                                            style={[
+                                                styles.heatCell,
+                                                {
+                                                    backgroundColor: bg,
+                                                    borderColor: selected
+                                                        ? colors.text
+                                                        : day.is_today
+                                                          ? colors.primary
+                                                          : 'transparent',
+                                                    borderWidth: selected ? 1.5 : day.is_today ? 1 : 0,
+                                                },
+                                            ]}
+                                        >
+                                            <Text style={{ fontSize: 9.5, fontWeight: '800', color: txtColor }}>
+                                                {day.day_number}
+                                            </Text>
+                                        </Pressable>
+                                    );
+                                })}
                             </View>
-                            <Text style={{ fontSize: 12, color: colors.textMuted, marginTop: 8 }}>
-                                Selesai: {metrics.tasks_completed} dari {metrics.tasks_total} tugas
-                            </Text>
                         </View>
                     )}
+
+                    {/* Task Snapshot with Donut Diagram */}
+                    {(metrics.tasks_total || 0) > 0 && (() => {
+                        let acc = 0;
+                        return (
+                            <View
+                                style={[
+                                    styles.card,
+                                    { backgroundColor: colors.surface, borderColor: colors.border },
+                                ]}
+                            >
+                                <View style={styles.cardHeader}>
+                                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                                        <CheckSquare size={16} color={colors.violet} />
+                                        <Text style={[styles.cardTitle, { color: colors.text }]}>
+                                            Progres & Diagram Tugas
+                                        </Text>
+                                    </View>
+                                    <Text style={[styles.cardBadge, { color: colors.violet }]}>
+                                        {metrics.tasks_rate || 0}%
+                                    </Text>
+                                </View>
+
+                                <View style={styles.taskDonutRow}>
+                                    <View style={{ width: taskDonutSize, height: taskDonutSize, alignItems: 'center', justifyContent: 'center' }}>
+                                        <Svg
+                                            width={taskDonutSize}
+                                            height={taskDonutSize}
+                                            style={{ transform: [{ rotate: '-90deg' }] }}
+                                        >
+                                            <Circle
+                                                cx={taskDonutSize / 2}
+                                                cy={taskDonutSize / 2}
+                                                r={taskRadius}
+                                                fill="transparent"
+                                                stroke={colors.surfaceAlt}
+                                                strokeWidth={taskStroke}
+                                            />
+                                            {taskSegments.map((seg) => {
+                                                const ratio = seg.count / Math.max(1, taskTotal);
+                                                const dash = `${ratio * taskCirc} ${taskCirc}`;
+                                                const offset = -(acc * taskCirc);
+                                                acc += ratio;
+                                                return (
+                                                    <Circle
+                                                        key={seg.key}
+                                                        cx={taskDonutSize / 2}
+                                                        cy={taskDonutSize / 2}
+                                                        r={taskRadius}
+                                                        fill="transparent"
+                                                        stroke={seg.color}
+                                                        strokeWidth={taskStroke}
+                                                        strokeDasharray={dash}
+                                                        strokeDashoffset={offset}
+                                                    />
+                                                );
+                                            })}
+                                        </Svg>
+                                        <View style={StyleSheet.absoluteFill} pointerEvents="none">
+                                            <View style={styles.donutCenter}>
+                                                <Text style={{ fontSize: 14, fontWeight: '900', color: colors.text }}>
+                                                    {metrics.tasks_rate || 0}%
+                                                </Text>
+                                                <Text style={{ fontSize: 8.5, fontWeight: '700', color: colors.textMuted }}>
+                                                    Selesai
+                                                </Text>
+                                            </View>
+                                        </View>
+                                    </View>
+
+                                    <View style={styles.taskBreakdownGrid}>
+                                        <View
+                                            style={[
+                                                styles.taskPill,
+                                                {
+                                                    backgroundColor: colors.emeraldSoft,
+                                                    borderColor: colors.borderLight,
+                                                },
+                                            ]}
+                                        >
+                                            <Text style={[styles.taskPillLabel, { color: colors.emerald }]}>
+                                                Selesai: {taskCompleted}
+                                            </Text>
+                                        </View>
+                                        <View
+                                            style={[
+                                                styles.taskPill,
+                                                {
+                                                    backgroundColor: colors.roseSoft,
+                                                    borderColor: colors.borderLight,
+                                                },
+                                            ]}
+                                        >
+                                            <Text style={[styles.taskPillLabel, { color: colors.rose }]}>
+                                                Terlewat: {metrics.tasks_overdue || 0}
+                                            </Text>
+                                        </View>
+                                        <View
+                                            style={[
+                                                styles.taskPill,
+                                                {
+                                                    backgroundColor: colors.surfaceAlt,
+                                                    borderColor: colors.border,
+                                                },
+                                            ]}
+                                        >
+                                            <Text style={[styles.taskPillLabel, { color: colors.rose }]}>
+                                                Tinggi: {taskHigh}
+                                            </Text>
+                                        </View>
+                                        <View
+                                            style={[
+                                                styles.taskPill,
+                                                {
+                                                    backgroundColor: colors.surfaceAlt,
+                                                    borderColor: colors.border,
+                                                },
+                                            ]}
+                                        >
+                                            <Text style={[styles.taskPillLabel, { color: colors.amber }]}>
+                                                Sedang: {taskMed}
+                                            </Text>
+                                        </View>
+                                        <View
+                                            style={[
+                                                styles.taskPill,
+                                                {
+                                                    backgroundColor: colors.surfaceAlt,
+                                                    borderColor: colors.border,
+                                                },
+                                            ]}
+                                        >
+                                            <Text style={[styles.taskPillLabel, { color: colors.primary }]}>
+                                                Rendah: {taskLow}
+                                            </Text>
+                                        </View>
+                                    </View>
+                                </View>
+                            </View>
+                        );
+                    })()}
+
+                    {/* Finance Snapshot + Ring Gauge + 6-Month Trend */}
+                    <View
+                        style={[
+                            styles.card,
+                            { backgroundColor: colors.surface, borderColor: colors.border },
+                        ]}
+                    >
+                        <View style={styles.cardHeader}>
+                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                                <Wallet size={16} color={colors.emerald} />
+                                <Text style={[styles.cardTitle, { color: colors.text }]}>
+                                    Statistik Keuangan
+                                </Text>
+                            </View>
+                            {monthIncome > 0 ? (
+                                <Text style={[styles.cardBadge, { color: colors.emerald }]}>
+                                    Hemat {finance.saving_rate || 0}%
+                                </Text>
+                            ) : finance.month_label ? (
+                                <Text
+                                    style={{
+                                        fontSize: 11,
+                                        fontWeight: '700',
+                                        color: colors.textMuted,
+                                        textTransform: 'capitalize',
+                                    }}
+                                >
+                                    {finance.month_label}
+                                </Text>
+                            ) : null}
+                        </View>
+
+                        <View style={styles.financeTopRow}>
+                            <View style={{ width: finRingSize, height: finRingSize, alignItems: 'center', justifyContent: 'center' }}>
+                                <Svg
+                                    width={finRingSize}
+                                    height={finRingSize}
+                                    style={{ transform: [{ rotate: '-90deg' }] }}
+                                >
+                                    <Circle
+                                        cx={finRingSize / 2}
+                                        cy={finRingSize / 2}
+                                        r={finRadius}
+                                        fill="transparent"
+                                        stroke={monthIncome > 0 ? colors.emerald : colors.surfaceAlt}
+                                        strokeWidth={finRingStroke}
+                                    />
+                                    {spentPct > 0 && (
+                                        <Circle
+                                            cx={finRingSize / 2}
+                                            cy={finRingSize / 2}
+                                            r={finRadius}
+                                            fill="transparent"
+                                            stroke={colors.rose}
+                                            strokeWidth={finRingStroke}
+                                            strokeDasharray={`${finExpenseDash} ${finCirc}`}
+                                            strokeLinecap="round"
+                                        />
+                                    )}
+                                </Svg>
+                                <View style={StyleSheet.absoluteFill} pointerEvents="none">
+                                    <View style={styles.donutCenter}>
+                                        <Text style={{ fontSize: 13, fontWeight: '900', color: colors.text }}>
+                                            {spentPct}%
+                                        </Text>
+                                        <Text style={{ fontSize: 8.5, fontWeight: '700', color: colors.textMuted }}>
+                                            Keluar
+                                        </Text>
+                                    </View>
+                                </View>
+                            </View>
+
+                            <View style={styles.financeRowsCol}>
+                                <View
+                                    style={[
+                                        styles.financeRowItem,
+                                        {
+                                            backgroundColor: colors.surfaceAlt,
+                                            borderColor: colors.border,
+                                        },
+                                    ]}
+                                >
+                                    <Text style={[styles.financeMiniLabel, { color: colors.textMuted }]}>
+                                        Saldo Total
+                                    </Text>
+                                    <Text
+                                        numberOfLines={1}
+                                        style={[styles.financeRowVal, { color: colors.text }]}
+                                    >
+                                        {formatRupiah(finance.balance || 0)}
+                                    </Text>
+                                </View>
+                                <View
+                                    style={[
+                                        styles.financeRowItem,
+                                        {
+                                            backgroundColor: colors.emeraldSoft,
+                                            borderColor: colors.borderLight,
+                                        },
+                                    ]}
+                                >
+                                    <Text
+                                        style={[styles.financeMiniLabel, { color: colors.emerald }]}
+                                    >
+                                        Pemasukan
+                                    </Text>
+                                    <Text
+                                        numberOfLines={1}
+                                        style={[styles.financeRowVal, { color: colors.emerald }]}
+                                    >
+                                        {formatRupiah(monthIncome)}
+                                    </Text>
+                                </View>
+                                <View
+                                    style={[
+                                        styles.financeRowItem,
+                                        {
+                                            backgroundColor: colors.roseSoft,
+                                            borderColor: colors.borderLight,
+                                        },
+                                    ]}
+                                >
+                                    <Text style={[styles.financeMiniLabel, { color: colors.rose }]}>
+                                        Pengeluaran
+                                    </Text>
+                                    <Text
+                                        numberOfLines={1}
+                                        style={[styles.financeRowVal, { color: colors.rose }]}
+                                    >
+                                        {formatRupiah(monthExpense)}
+                                    </Text>
+                                </View>
+                            </View>
+                        </View>
+
+                        {!hasFinanceData ? (
+                            <Text style={{ fontSize: 12, color: colors.textMuted, marginTop: 10 }}>
+                                Belum ada transaksi keuangan untuk ditampilkan.
+                            </Text>
+                        ) : (
+                            <>
+                                <View style={styles.financeBarRow}>
+                                    {monthlyTrend.map((m) => {
+                                        const incH =
+                                            m.income > 0
+                                                ? Math.max(8, Math.round((m.income / maxFinanceBar) * 100))
+                                                : 4;
+                                        const expH =
+                                            m.expense > 0
+                                                ? Math.max(8, Math.round((m.expense / maxFinanceBar) * 100))
+                                                : 4;
+                                        return (
+                                            <View key={m.month} style={styles.financeBarCol}>
+                                                <View style={styles.financeBarsPair}>
+                                                    <View
+                                                        style={[
+                                                            styles.financeBar,
+                                                            {
+                                                                height: `${incH}%`,
+                                                                backgroundColor:
+                                                                    m.income > 0
+                                                                        ? colors.emerald
+                                                                        : colors.border,
+                                                            },
+                                                        ]}
+                                                    />
+                                                    <View
+                                                        style={[
+                                                            styles.financeBar,
+                                                            {
+                                                                height: `${expH}%`,
+                                                                backgroundColor:
+                                                                    m.expense > 0
+                                                                        ? colors.rose
+                                                                        : colors.border,
+                                                            },
+                                                        ]}
+                                                    />
+                                                </View>
+                                                <Text
+                                                    style={[
+                                                        styles.barDay,
+                                                        { color: colors.textMuted },
+                                                    ]}
+                                                >
+                                                    {m.label}
+                                                </Text>
+                                            </View>
+                                        );
+                                    })}
+                                </View>
+                                <View style={styles.financeLegendRow}>
+                                    <View style={styles.legendItem}>
+                                        <View
+                                            style={[
+                                                styles.legendDot,
+                                                { backgroundColor: colors.emerald },
+                                            ]}
+                                        />
+                                        <Text style={{ fontSize: 10.5, color: colors.textMuted }}>
+                                            Pemasukan
+                                        </Text>
+                                    </View>
+                                    <View style={styles.legendItem}>
+                                        <View
+                                            style={[
+                                                styles.legendDot,
+                                                { backgroundColor: colors.rose },
+                                            ]}
+                                        />
+                                        <Text style={{ fontSize: 10.5, color: colors.textMuted }}>
+                                            Pengeluaran
+                                        </Text>
+                                    </View>
+                                </View>
+                            </>
+                        )}
+                    </View>
 
                     {/* Detail Habits */}
                     <View style={{ gap: 8 }}>
@@ -480,5 +921,123 @@ const styles = StyleSheet.create({
         paddingHorizontal: 9,
         paddingVertical: 4,
         borderRadius: 10,
+    },
+    taskBreakdownRow: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 6,
+        marginTop: 10,
+    },
+    heatmapGrid: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 5,
+        marginTop: 12,
+    },
+    heatCell: {
+        width: '8.5%',
+        aspectRatio: 1,
+        borderRadius: 7,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    taskDonutRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        marginTop: 12,
+    },
+    donutCenter: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    taskBreakdownGrid: {
+        flex: 1,
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 6,
+    },
+    financeTopRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+        marginTop: 10,
+    },
+    taskPill: {
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 8,
+        borderWidth: 1,
+    },
+    taskPillLabel: {
+        fontSize: 11,
+        fontWeight: '700',
+    },
+    financeRowsCol: {
+        flex: 1,
+        gap: 6,
+    },
+    financeRowItem: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        borderRadius: 11,
+        borderWidth: 1,
+        paddingHorizontal: 10,
+        paddingVertical: 7,
+        gap: 8,
+    },
+    financeMiniLabel: {
+        fontSize: 11,
+        fontWeight: '700',
+    },
+    financeRowVal: {
+        fontSize: 12,
+        fontWeight: '900',
+        flexShrink: 1,
+    },
+    financeBarRow: {
+        flexDirection: 'row',
+        alignItems: 'flex-end',
+        justifyContent: 'space-between',
+        height: 86,
+        marginTop: 12,
+        gap: 6,
+    },
+    financeBarCol: {
+        flex: 1,
+        height: '100%',
+        alignItems: 'center',
+        justifyContent: 'flex-end',
+    },
+    financeBarsPair: {
+        flex: 1,
+        width: '100%',
+        flexDirection: 'row',
+        alignItems: 'flex-end',
+        justifyContent: 'center',
+        gap: 3,
+    },
+    financeBar: {
+        width: 8,
+        borderTopLeftRadius: 4,
+        borderTopRightRadius: 4,
+    },
+    financeLegendRow: {
+        flexDirection: 'row',
+        justifyContent: 'flex-end',
+        gap: 12,
+        marginTop: 8,
+    },
+    legendItem: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+    },
+    legendDot: {
+        width: 7,
+        height: 7,
+        borderRadius: 999,
     },
 });

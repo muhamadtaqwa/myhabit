@@ -5,6 +5,9 @@ import { StreakBadge } from "@/Components/Habits/StreakBadge";
 import { ThemeToggle } from "@/Components/ui/ThemeToggle";
 import { WeeklyBarChart } from "@/Components/Stats/WeeklyBarChart";
 import { TimeDistributionChart } from "@/Components/Stats/TimeDistributionChart";
+import { FinanceTrendChart } from "@/Components/Stats/FinanceTrendChart";
+import { HabitHeatmapChart } from "@/Components/Stats/HabitHeatmapChart";
+import { TaskBreakdownCard } from "@/Components/Stats/TaskBreakdownCard";
 import {
     Award,
     BarChart3,
@@ -43,9 +46,11 @@ export function StatsHeader() {
 
 export default function Stats({
     weeklyMatrix = [],
+    heatmap30 = [],
     habits = [],
     timeDistribution = [],
     metrics = {},
+    finance = {},
 }) {
     return (
         <AppLayout title="Statistik">
@@ -136,51 +141,19 @@ export default function Stats({
                     />
                 </div>
 
-                {/* 3. TASK COMPLETION SNAPSHOT */}
-                {metrics.tasks_total > 0 && (
-                    <div className="px-3.5 py-3 rounded-2xl bg-white dark:bg-[#131d36] border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-2">
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                                <div className="w-7 h-7 rounded-xl bg-violet-50 dark:bg-violet-950/40 text-violet-500 flex items-center justify-center">
-                                    <CheckSquare className="w-4 h-4 stroke-[2.2]" />
-                                </div>
-                                <div>
-                                    <h2 className="text-xs font-bold text-slate-900 dark:text-white">
-                                        Progres Tugas (To-Do)
-                                    </h2>
-                                </div>
-                            </div>
-                            <span className="text-xs font-black text-violet-600 dark:text-violet-400">
-                                {metrics.tasks_rate}%
-                            </span>
-                        </div>
+                {/* 2b. 30-DAY HABIT CONSISTENCY HEATMAP */}
+                <HabitHeatmapChart data={heatmap30} />
 
-                        <div className="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                            <div
-                                className="h-full bg-gradient-to-r from-violet-600 to-indigo-500 rounded-full transition-all duration-500"
-                                style={{ width: `${metrics.tasks_rate}%` }}
-                            />
-                        </div>
-
-                        <div className="flex items-center justify-between text-xs text-slate-500 pt-0.5">
-                            <span>
-                                Selesai:{" "}
-                                <strong className="text-slate-800 dark:text-slate-200">
-                                    {metrics.tasks_completed}
-                                </strong>{" "}
-                                tugas
-                            </span>
-                            <span>
-                                Tertunda:{" "}
-                                <strong className="text-slate-800 dark:text-slate-200">
-                                    {metrics.tasks_total -
-                                        metrics.tasks_completed}
-                                </strong>{" "}
-                                tugas
-                            </span>
-                        </div>
-                    </div>
-                )}
+                {/* 3. TASK & FINANCE SNAPSHOTS */}
+                <div
+                    className={cn(
+                        "grid grid-cols-1 gap-3.5 md:gap-4",
+                        metrics.tasks_total > 0 && "lg:grid-cols-2",
+                    )}
+                >
+                    <TaskBreakdownCard metrics={metrics} />
+                    <FinanceTrendChart finance={finance} />
+                </div>
 
                 {/* 4. DETAIL TIAP KEBIASAAN */}
                 <div className="space-y-2.5 pt-0.5">
