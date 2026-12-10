@@ -42,7 +42,7 @@ export function TasksHeader({ onOpenNewTask }) {
 
                 <div className="flex items-center gap-2 shrink-0">
                     <div className="md:hidden">
-                        <ThemeToggle className="bg-white/80 dark:bg-slate-800/80 border-slate-200/80 dark:border-slate-700/80 shadow-xs" />
+                        <ThemeToggle className="w-9 h-9 bg-white/80 dark:bg-slate-800/80 border-slate-200/80 dark:border-slate-700/80 shadow-xs" />
                     </div>
 
                     <button

@@ -8,28 +8,8 @@ use Carbon\Carbon;
 
 class FinanceService
 {
-    public const EXPENSE_CATEGORIES = [
-        ['name' => 'Makanan & Minuman', 'color' => '#f59e0b', 'icon' => 'Utensils'],
-        ['name' => 'Transportasi', 'color' => '#0284c7', 'icon' => 'Bike'],
-        ['name' => 'Belanja', 'color' => '#ec4899', 'icon' => 'ShoppingBag'],
-        ['name' => 'Tagihan & Utilitas', 'color' => '#ef4444', 'icon' => 'Zap'],
-        ['name' => 'Kesehatan', 'color' => '#10b981', 'icon' => 'HeartPulse'],
-        ['name' => 'Hiburan', 'color' => '#8b5cf6', 'icon' => 'Sparkles'],
-        ['name' => 'Pendidikan', 'color' => '#3b82f6', 'icon' => 'BookOpen'],
-        ['name' => 'Sedekah & Sosial', 'color' => '#14b8a6', 'icon' => 'Heart'],
-        ['name' => 'Lainnya', 'color' => '#64748b', 'icon' => 'Wallet'],
-    ];
-
-    public const INCOME_CATEGORIES = [
-        ['name' => 'Gaji', 'color' => '#10b981', 'icon' => 'Briefcase'],
-        ['name' => 'Usaha & Freelance', 'color' => '#0284c7', 'icon' => 'Laptop'],
-        ['name' => 'Bonus & Hadiah', 'color' => '#f59e0b', 'icon' => 'Sparkles'],
-        ['name' => 'Investasi', 'color' => '#8b5cf6', 'icon' => 'TrendingUp'],
-        ['name' => 'Lainnya', 'color' => '#64748b', 'icon' => 'Wallet'],
-    ];
-
     /**
-     * Return monthly finance overview, category breakdown, and transaction list.
+     * Return monthly finance overview and transaction list.
      */
     public function getFinanceData(
         User $user,
@@ -74,33 +54,7 @@ class FinanceService
         $monthIncome = (int) ($monthAgg->month_income ?? 0);
         $monthExpense = (int) ($monthAgg->month_expense ?? 0);
 
-        // 3. Expense breakdown by category for selected month
-        $categoryColors = collect(self::EXPENSE_CATEGORIES)
-            ->merge(self::INCOME_CATEGORIES)
-            ->pluck('color', 'name')
-            ->all();
-
-        $breakdownRows = Transaction::toBase()
-            ->where('user_id', $user->id)
-            ->where('type', 'expense')
-            ->whereBetween('transaction_date', [$monthStart, $monthEnd])
-            ->selectRaw('category, SUM(amount) as total, COUNT(*) as count')
-            ->groupBy('category')
-            ->orderByDesc('total')
-            ->get();
-
-        $categoryBreakdown = $breakdownRows->map(function ($row) use ($monthExpense, $categoryColors) {
-            $total = (int) $row->total;
-            return [
-                'category' => $row->category,
-                'total' => $total,
-                'count' => (int) $row->count,
-                'percentage' => $monthExpense > 0 ? (int) round(($total / $monthExpense) * 100) : 0,
-                'color' => $categoryColors[$row->category] ?? '#64748b',
-            ];
-        })->values();
-
-        // 4. Transactions list for selected month (with optional type filter)
+        // 3. Transactions list for selected month (with optional type filter)
         $query = Transaction::where('user_id', $user->id)
             ->whereBetween('transaction_date', [$monthStart, $monthEnd]);
 
@@ -125,11 +79,6 @@ class FinanceService
                 'month_income' => $monthIncome,
                 'month_expense' => $monthExpense,
                 'month_net' => $monthIncome - $monthExpense,
-            ],
-            'categoryBreakdown' => $categoryBreakdown,
-            'categories' => [
-                'expense' => self::EXPENSE_CATEGORIES,
-                'income' => self::INCOME_CATEGORIES,
             ],
         ];
     }

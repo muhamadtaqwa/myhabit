@@ -5,9 +5,17 @@ export function cn(...inputs) {
     return twMerge(clsx(inputs));
 }
 
+function parseDateOnly(dateString) {
+    if (!dateString) return null;
+    const clean = String(dateString).split('T')[0];
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(clean)) return null;
+    const date = new Date(clean + 'T00:00:00');
+    return Number.isNaN(date.getTime()) ? null : date;
+}
+
 export function formatIndonesianDate(dateString) {
-    if (!dateString) return '';
-    const date = new Date(dateString + 'T00:00:00');
+    const date = parseDateOnly(dateString);
+    if (!date) return dateString ? String(dateString) : '';
     return new Intl.DateTimeFormat('id-ID', {
         weekday: 'long',
         day: 'numeric',
@@ -25,8 +33,8 @@ export function getLocalTodayDateString() {
 }
 
 export function formatShortDate(dateString) {
-    if (!dateString) return '';
-    const date = new Date(dateString + 'T00:00:00');
+    const date = parseDateOnly(dateString);
+    if (!date) return dateString ? String(dateString) : '';
     return new Intl.DateTimeFormat('id-ID', {
         weekday: 'short',
         day: 'numeric',
@@ -41,12 +49,10 @@ export function formatRupiah(amount) {
 }
 
 export function getAutoPriorityInfo(dueDateStr) {
-    if (!dueDateStr || !/^\d{4}-\d{2}-\d{2}/.test(String(dueDateStr))) {
+    const target = parseDateOnly(dueDateStr);
+    if (!target) {
         return { level: 'low', label: 'Rendah', hint: 'Tanpa tenggat' };
     }
-    const cleanDate = String(dueDateStr).split('T')[0];
-    const [y, m, d] = cleanDate.split('-').map(Number);
-    const target = new Date(y, m - 1, d);
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));

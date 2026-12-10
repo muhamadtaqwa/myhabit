@@ -58,9 +58,7 @@ class FinanceApiTest extends TestCase
             ->assertJsonPath('summary.month_income', 300000)
             ->assertJsonPath('summary.month_expense', 50000)
             ->assertJsonPath('summary.month_net', 250000)
-            ->assertJsonCount(2, 'transactions')
-            ->assertJsonPath('categoryBreakdown.0.category', 'Makanan & Minuman')
-            ->assertJsonPath('categoryBreakdown.0.percentage', 100);
+            ->assertJsonCount(2, 'transactions');
 
         // Update expense
         $this->putJson("/api/v1/finance/{$expenseId}", [
