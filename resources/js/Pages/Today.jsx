@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useState } from 'react';
 import { AppLayout, useHabitDrawer } from '@/Layouts/AppLayout';
 import { MobileHeader } from '@/Components/Navigation/MobileHeader';
 import { HeroProgressCard } from '@/Components/Habits/HeroProgressCard';
+import { QuoteSlider } from '@/Components/Habits/QuoteSlider';
 import { DateStrip } from '@/Components/Habits/DateStrip';
 import { TimeFilterChips } from '@/Components/Habits/TimeFilterChips';
 import { HabitCard } from '@/Components/Habits/HabitCard';
@@ -37,9 +38,12 @@ function TodayContent({ habits = [], selectedDate, dateStrip = [], dailySummary 
             <MobileHeader />
 
             {/* Content Area */}
-            <main className="flex-1 px-4 pt-1 pb-4 md:px-0 space-y-3.5">
+            <main className="flex-1 px-4 pt-1 pb-4 md:px-0 space-y-2.5">
                 {/* Featured Hero Progress Card */}
                 <HeroProgressCard selectedDate={selectedDate} dailySummary={dailySummary} />
+
+                {/* Daily Quotes Slider (max 2 lines, slide transition) */}
+                <QuoteSlider />
 
                 {/* 7-Day Date Strip */}
                 <DateStrip dateStrip={dateStrip} selectedDate={selectedDate} />
