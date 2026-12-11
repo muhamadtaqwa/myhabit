@@ -7,6 +7,7 @@ use App\Models\Habit;
 use App\Models\HabitLog;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class HabitService
 {
@@ -171,6 +172,44 @@ class HabitService
         ]);
 
         return $habit->load('category');
+    }
+
+    /**
+     * Persist custom display order for the user's habits in one transaction,
+     * updating only rows whose sort_order actually changed.
+     */
+    public function reorderHabits(User $user, array $orderedIds): void
+    {
+        $existingOrders = Habit::where('user_id', $user->id)
+            ->pluck('sort_order', 'id')
+            ->all();
+
+        $cleanIds = [];
+        $seen = [];
+        foreach ($orderedIds as $id) {
+            $intId = (int) $id;
+            if (isset($existingOrders[$intId]) && !isset($seen[$intId])) {
+                $cleanIds[] = $intId;
+                $seen[$intId] = true;
+            }
+        }
+
+        foreach (array_keys($existingOrders) as $remainingId) {
+            if (!isset($seen[$remainingId])) {
+                $cleanIds[] = $remainingId;
+            }
+        }
+
+        DB::transaction(function () use ($user, $cleanIds, $existingOrders) {
+            foreach ($cleanIds as $index => $habitId) {
+                $newOrder = $index + 1;
+                if (($existingOrders[$habitId] ?? null) !== $newOrder) {
+                    Habit::where('user_id', $user->id)
+                        ->where('id', $habitId)
+                        ->update(['sort_order' => $newOrder]);
+                }
+            }
+        });
     }
 
     /**

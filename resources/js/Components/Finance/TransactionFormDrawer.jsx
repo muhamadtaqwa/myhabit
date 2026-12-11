@@ -90,7 +90,7 @@ export function TransactionFormDrawer({
                     <DialogTitle className="text-base font-extrabold text-slate-900 dark:text-white">
                         {isEditing ? 'Ubah Catatan Keuangan' : 'Catat Transaksi Baru'}
                     </DialogTitle>
-                    <DialogDescription className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <DialogDescription className="sr-only">
                         Catat pemasukan atau pengeluaran agar saldo selalu terpantau.
                     </DialogDescription>
                 </DialogHeader>

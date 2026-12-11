@@ -1,13 +1,20 @@
-import React, { useState } from "react";
+import React, { Suspense, lazy, useState } from "react";
 import { router } from "@inertiajs/react";
 import { m } from "motion/react";
 import { AppLayout, useHabitDrawer } from "@/Layouts/AppLayout";
 import { HabitIcon } from "@/lib/icons";
 import { ThemeToggle } from "@/Components/ui/ThemeToggle";
 import { ConfirmDialog } from "@/Components/ui/ConfirmDialog";
+
+const HabitReorderDrawer = lazy(() =>
+    import("@/Components/Habits/HabitReorderDrawer").then((m) => ({
+        default: m.HabitReorderDrawer,
+    })),
+);
 import {
     Archive,
     ArchiveRestore,
+    ArrowUpDown,
     Clock,
     Moon,
     Pencil,
@@ -198,6 +205,7 @@ function HabitCard({ habit, onEdit, onArchive, onDelete }) {
 function ManageContent({ habits = [] }) {
     const [tab, setTab] = useState("active");
     const [habitToDelete, setHabitToDelete] = useState(null);
+    const [reorderOpen, setReorderOpen] = useState(false);
     const { openNewHabit, openEditHabit } = useHabitDrawer();
 
     const activeHabits = habits.filter((h) => !h.is_archived);
@@ -231,41 +239,54 @@ function ManageContent({ habits = [] }) {
 
             {/* pb besar di mobile agar konten tidak tertutup bottom navigation / home indicator */}
             <main className="flex-1 px-4 md:px-0 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-8 space-y-4">
-                {/* Tabs */}
-                <div
-                    role="tablist"
-                    aria-label="Filter habit"
-                    className="flex p-1.5 gap-1 rounded-2xl bg-slate-200/60 dark:bg-[#131d36] w-full md:max-w-md"
-                >
-                    {tabs.map((t) => {
-                        const isActive = tab === t.key;
-                        return (
-                            <button
-                                key={t.key}
-                                type="button"
-                                role="tab"
-                                aria-selected={isActive}
-                                onClick={() => setTab(t.key)}
-                                className={cn(
-                                    "relative flex-1 h-11 text-sm font-bold rounded-xl transition touch-manipulation",
-                                    isActive
-                                        ? "text-sky-600 dark:text-sky-400"
-                                        : "text-slate-500 dark:text-slate-400 active:text-slate-800 dark:active:text-slate-200",
-                                )}
-                            >
-                                {isActive && (
-                                    <m.span
-                                        layoutId="habits-manage-tab-pill"
-                                        transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                                        className="absolute inset-0 rounded-xl bg-white dark:bg-slate-800 shadow-sm"
-                                    />
-                                )}
-                                <span className="relative z-10">
-                                    {t.label} ({t.count})
-                                </span>
-                            </button>
-                        );
-                    })}
+                {/* Tabs + Reorder trigger */}
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
+                    <div
+                        role="tablist"
+                        aria-label="Filter habit"
+                        className="flex p-1.5 gap-1 rounded-2xl bg-slate-200/60 dark:bg-[#131d36] w-full md:max-w-md"
+                    >
+                        {tabs.map((t) => {
+                            const isActive = tab === t.key;
+                            return (
+                                <button
+                                    key={t.key}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={isActive}
+                                    onClick={() => setTab(t.key)}
+                                    className={cn(
+                                        "relative flex-1 h-11 text-sm font-bold rounded-xl transition touch-manipulation",
+                                        isActive
+                                            ? "text-sky-600 dark:text-sky-400"
+                                            : "text-slate-500 dark:text-slate-400 active:text-slate-800 dark:active:text-slate-200",
+                                    )}
+                                >
+                                    {isActive && (
+                                        <m.span
+                                            layoutId="habits-manage-tab-pill"
+                                            transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                                            className="absolute inset-0 rounded-xl bg-white dark:bg-slate-800 shadow-sm"
+                                        />
+                                    )}
+                                    <span className="relative z-10">
+                                        {t.label} ({t.count})
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    {tab === "active" && activeHabits.length > 1 && (
+                        <button
+                            type="button"
+                            onClick={() => setReorderOpen(true)}
+                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 bg-white dark:bg-[#131d36] border border-slate-200/80 dark:border-slate-800 shadow-xs active:scale-95 transition"
+                        >
+                            <ArrowUpDown className="w-3.5 h-3.5" />
+                            <span>Atur Urutan</span>
+                        </button>
+                    )}
                 </div>
 
                 {/* Daftar habit */}
@@ -297,6 +318,16 @@ function ManageContent({ habits = [] }) {
                 }
                 onConfirm={handleConfirmDelete}
             />
+
+            {reorderOpen && (
+                <Suspense fallback={null}>
+                    <HabitReorderDrawer
+                        open={reorderOpen}
+                        onOpenChange={setReorderOpen}
+                        habits={activeHabits}
+                    />
+                </Suspense>
+            )}
         </div>
     );
 }

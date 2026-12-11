@@ -25,10 +25,6 @@ export function MobileHeader() {
                     <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
                         Halo, {user?.name || "Pengguna"}
                     </h1>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                        Pantau konsistensi dan selesaikan kebiasaan harian Anda
-                        hari ini.
-                    </p>
                 </div>
             </div>
 
@@ -36,14 +32,9 @@ export function MobileHeader() {
             <div className="flex md:hidden items-center justify-between">
                 <div className="flex items-center gap-2.5">
                     <AppLogo size="sm" showText={false} />
-                    <div>
-                        <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400 tracking-wider block -mb-0.5">
-                            MyHabit
-                        </span>
-                        <h1 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
-                            Halo, {firstName}
-                        </h1>
-                    </div>
+                    <h1 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+                        Halo, {firstName}
+                    </h1>
                 </div>
 
                 {/* Right controls: Manage Habits + Theme Toggle + Profile menu */}

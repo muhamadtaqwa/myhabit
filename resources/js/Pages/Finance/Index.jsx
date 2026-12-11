@@ -15,7 +15,6 @@ import {
 import {
     ArrowDownLeft,
     ArrowUpRight,
-    Calendar,
     ChevronLeft,
     ChevronRight,
     MoreVertical,
@@ -192,12 +191,9 @@ export default function FinanceIndex({
                         >
                             <ChevronLeft className="w-4 h-4" />
                         </button>
-                        <div className="flex items-center gap-1.5">
-                            <Calendar className="w-3.5 h-3.5 text-sky-500" />
-                            <span className="text-xs font-extrabold text-slate-800 dark:text-white capitalize">
-                                {monthLabel}
-                            </span>
-                        </div>
+                        <span className="text-xs font-extrabold text-slate-800 dark:text-white capitalize">
+                            {monthLabel}
+                        </span>
                         <button
                             type="button"
                             onClick={() => navigateFilter(shiftMonth(selectedMonth, 1), activeType)}
@@ -209,8 +205,8 @@ export default function FinanceIndex({
                     </div>
 
                     {/* Filter & Category Breakdown */}
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5">
+                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+                        <div className="grid grid-cols-3 w-full md:w-auto md:flex items-center gap-1.5">
                             {typeFilters.map((f) => {
                                 const isActive = activeType === f.id;
                                 return (
@@ -219,7 +215,7 @@ export default function FinanceIndex({
                                         type="button"
                                         onClick={() => navigateFilter(selectedMonth, f.id)}
                                         className={cn(
-                                            'relative px-3 py-1 rounded-full text-xs font-bold border transition',
+                                            'relative px-3 py-1.5 md:py-1 rounded-full text-xs font-bold border transition text-center',
                                             isActive
                                                 ? 'text-white border-sky-500'
                                                 : 'bg-white dark:bg-[#131d36] text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-800 hover:border-sky-300'

@@ -10,6 +10,7 @@ use App\Services\HabitService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class HabitController extends Controller
 {
@@ -95,6 +96,28 @@ class HabitController extends Controller
         return response()->json([
             'message' => $message,
             'habit' => $habit->fresh('category'),
+        ]);
+    }
+
+    /**
+     * Persist custom habit display order.
+     */
+    public function reorder(Request $request): JsonResponse
+    {
+        $userId = $request->user()->id;
+        $validated = $request->validate([
+            'habit_ids' => ['required', 'array', 'min:1'],
+            'habit_ids.*' => [
+                'required',
+                'integer',
+                Rule::exists('habits', 'id')->where(fn ($q) => $q->where('user_id', $userId)),
+            ],
+        ]);
+
+        $this->habitService->reorderHabits($request->user(), $validated['habit_ids']);
+
+        return response()->json([
+            'message' => 'Urutan habit berhasil disimpan.',
         ]);
     }
 

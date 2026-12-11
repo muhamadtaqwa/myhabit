@@ -134,4 +134,25 @@ class HabitTest extends TestCase
 
         $response->assertStatus(200);
     }
+
+    public function test_user_can_reorder_own_habits_and_cannot_reorder_others(): void
+    {
+        $user = User::factory()->create();
+        $other = User::factory()->create();
+
+        $habit1 = Habit::create(['user_id' => $user->id, 'title' => 'First', 'time_of_day' => 'morning', 'sort_order' => 1]);
+        $habit2 = Habit::create(['user_id' => $user->id, 'title' => 'Second', 'time_of_day' => 'evening', 'sort_order' => 2]);
+        $otherHabit = Habit::create(['user_id' => $other->id, 'title' => 'Other', 'time_of_day' => 'anytime', 'sort_order' => 1]);
+
+        $this->actingAs($user)
+            ->post('/habits/reorder', ['habit_ids' => [$habit2->id, $habit1->id]])
+            ->assertRedirect();
+
+        $this->assertEquals(1, $habit2->fresh()->sort_order);
+        $this->assertEquals(2, $habit1->fresh()->sort_order);
+
+        $this->actingAs($user)
+            ->post('/habits/reorder', ['habit_ids' => [$otherHabit->id]])
+            ->assertSessionHasErrors(['habit_ids.0']);
+    }
 }

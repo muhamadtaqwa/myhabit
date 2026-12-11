@@ -21,6 +21,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Habit routes
     Route::post('/habits', [HabitController::class, 'store'])->name('habits.store');
+    Route::post('/habits/reorder', [HabitController::class, 'reorder'])->name('habits.reorder');
     Route::put('/habits/{habit}', [HabitController::class, 'update'])->name('habits.update');
     Route::delete('/habits/{habit}', [HabitController::class, 'destroy'])->name('habits.destroy');
     Route::post('/habits/{habit}/archive', [HabitController::class, 'archive'])->name('habits.archive');

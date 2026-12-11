@@ -84,7 +84,7 @@ export function HabitFormDrawer({ open, onOpenChange, habit = null }) {
                     <DialogTitle className="text-lg font-extrabold text-slate-900 dark:text-white">
                         {isEditing ? 'Ubah Kebiasaan' : 'Buat Kebiasaan Baru'}
                     </DialogTitle>
-                    <DialogDescription className="text-xs text-slate-500 dark:text-slate-400">
+                    <DialogDescription className="sr-only">
                         {isEditing
                             ? 'Sesuaikan nama dan jadwal pelaksanaan habit Anda.'
                             : 'Tambahkan kebiasaan harian baru untuk mulai melacak konsistensi.'}

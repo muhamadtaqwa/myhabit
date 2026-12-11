@@ -26,6 +26,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/today', [HabitController::class, 'today']);
         Route::get('/habits/manage', [HabitController::class, 'manage']);
         Route::post('/habits', [HabitController::class, 'store']);
+        Route::post('/habits/reorder', [HabitController::class, 'reorder']);
         Route::put('/habits/{habit}', [HabitController::class, 'update']);
         Route::delete('/habits/{habit}', [HabitController::class, 'destroy']);
         Route::post('/habits/{habit}/archive', [HabitController::class, 'archive']);

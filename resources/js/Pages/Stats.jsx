@@ -148,7 +148,7 @@ export default function Stats({
                 {/* 3. TASK & FINANCE SNAPSHOTS */}
                 <div
                     className={cn(
-                        "grid grid-cols-1 gap-3.5 md:gap-4",
+                        "grid grid-cols-1 items-start gap-3.5 md:gap-4",
                         metrics.tasks_total > 0 && "lg:grid-cols-2",
                     )}
                 >

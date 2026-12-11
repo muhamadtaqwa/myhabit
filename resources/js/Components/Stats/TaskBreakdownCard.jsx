@@ -30,7 +30,7 @@ export function TaskBreakdownCard({ metrics = {} }) {
     let accumulatedRatio = 0;
 
     return (
-        <div className="px-3.5 py-3 rounded-2xl bg-white dark:bg-[#131d36] border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex flex-col justify-between space-y-2.5">
+        <div className="px-3.5 py-3 rounded-2xl bg-white dark:bg-[#131d36] border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-3">
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">

@@ -150,11 +150,13 @@ export function HabitCard({ habit, selectedDate, onEdit }) {
                             <span>{timeInfo.label}</span>
                         </span>
 
-                        {/* Dot separator */}
-                        <span className="text-slate-300 dark:text-slate-700 select-none">•</span>
-
-                        {/* Streak badge */}
-                        <StreakBadge streak={habit.current_streak} />
+                        {/* Streak badge (only show dot separator when streak > 0) */}
+                        {habit.current_streak > 0 && (
+                            <>
+                                <span className="text-slate-300 dark:text-slate-700 select-none">•</span>
+                                <StreakBadge streak={habit.current_streak} />
+                            </>
+                        )}
                     </div>
                 </div>
             </div>

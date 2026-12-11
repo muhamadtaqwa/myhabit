@@ -1,16 +1,23 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { AppLayout, useHabitDrawer } from '@/Layouts/AppLayout';
 import { MobileHeader } from '@/Components/Navigation/MobileHeader';
 import { HeroProgressCard } from '@/Components/Habits/HeroProgressCard';
 import { DateStrip } from '@/Components/Habits/DateStrip';
 import { TimeFilterChips } from '@/Components/Habits/TimeFilterChips';
 import { HabitCard } from '@/Components/Habits/HabitCard';
-import { CheckCircle2, Clock, ListFilter, Plus, Sparkles } from 'lucide-react';
+import { ArrowUpDown, CheckCircle2, Clock, Plus, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
+
+const HabitReorderDrawer = lazy(() =>
+    import('@/Components/Habits/HabitReorderDrawer').then((m) => ({
+        default: m.HabitReorderDrawer,
+    }))
+);
 
 function TodayContent({ habits = [], selectedDate, dateStrip = [], dailySummary }) {
     const [timeFilter, setTimeFilter] = useState('all');
     const [statusFilter, setStatusFilter] = useState('all'); // 'all', 'pending', 'completed'
+    const [reorderOpen, setReorderOpen] = useState(false);
     const { openNewHabit, openEditHabit } = useHabitDrawer();
 
     const filteredByTime = habits.filter((h) => {
@@ -141,6 +148,16 @@ function TodayContent({ habits = [], selectedDate, dateStrip = [], dailySummary 
                                         <Clock className="w-3.5 h-3.5 text-sky-500 stroke-[2.5]" />
                                         <span>Belum ({pendingHabits.length})</span>
                                     </p>
+                                    {habits.length > 1 && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setReorderOpen(true)}
+                                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-sky-600 dark:hover:text-sky-400 bg-white dark:bg-[#131d36] border border-slate-200/80 dark:border-slate-800 shadow-xs active:scale-95 transition"
+                                        >
+                                            <ArrowUpDown className="w-3 h-3" />
+                                            <span>Urutkan</span>
+                                        </button>
+                                    )}
                                 </div>
                                 <div className="space-y-2 md:grid md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 md:gap-3.5 md:space-y-0">
                                     {pendingHabits.map((habit) => (
@@ -163,6 +180,16 @@ function TodayContent({ habits = [], selectedDate, dateStrip = [], dailySummary 
                                         <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.5]" />
                                         <span>Selesai ({completedHabits.length})</span>
                                     </p>
+                                    {pendingHabits.length === 0 && habits.length > 1 && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setReorderOpen(true)}
+                                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-sky-600 dark:hover:text-sky-400 bg-white dark:bg-[#131d36] border border-slate-200/80 dark:border-slate-800 shadow-xs active:scale-95 transition"
+                                        >
+                                            <ArrowUpDown className="w-3 h-3" />
+                                            <span>Urutkan</span>
+                                        </button>
+                                    )}
                                 </div>
                                 <div className="space-y-2 md:grid md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 md:gap-3.5 md:space-y-0">
                                     {completedHabits.map((habit) => (
@@ -179,6 +206,16 @@ function TodayContent({ habits = [], selectedDate, dateStrip = [], dailySummary 
                     </div>
                 )}
             </main>
+
+            {reorderOpen && (
+                <Suspense fallback={null}>
+                    <HabitReorderDrawer
+                        open={reorderOpen}
+                        onOpenChange={setReorderOpen}
+                        habits={habits}
+                    />
+                </Suspense>
+            )}
         </div>
     );
 }

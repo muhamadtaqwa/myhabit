@@ -9,6 +9,7 @@ use App\Services\HabitService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -77,6 +78,26 @@ class HabitController extends Controller
         $message = $habit->is_archived ? 'Habit diarsipkan.' : 'Habit diaktifkan kembali.';
 
         return redirect()->back()->with('success', $message);
+    }
+
+    /**
+     * Persist custom habit display order.
+     */
+    public function reorder(Request $request): RedirectResponse
+    {
+        $userId = $request->user()->id;
+        $validated = $request->validate([
+            'habit_ids' => ['required', 'array', 'min:1'],
+            'habit_ids.*' => [
+                'required',
+                'integer',
+                Rule::exists('habits', 'id')->where(fn ($q) => $q->where('user_id', $userId)),
+            ],
+        ]);
+
+        $this->habitService->reorderHabits($request->user(), $validated['habit_ids']);
+
+        return redirect()->back()->with('success', 'Urutan habit berhasil disimpan.');
     }
 
     /**

@@ -164,4 +164,20 @@ class HabitApiTest extends TestCase
         ])->assertStatus(422)
           ->assertJsonValidationErrors(['category_id']);
     }
+
+    public function test_user_can_reorder_habits_via_api(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $habitA = Habit::create(['user_id' => $user->id, 'title' => 'A', 'time_of_day' => 'morning', 'sort_order' => 1]);
+        $habitB = Habit::create(['user_id' => $user->id, 'title' => 'B', 'time_of_day' => 'evening', 'sort_order' => 2]);
+
+        $this->postJson('/api/v1/habits/reorder', [
+            'habit_ids' => [$habitB->id, $habitA->id],
+        ])->assertOk();
+
+        $this->assertEquals(1, $habitB->fresh()->sort_order);
+        $this->assertEquals(2, $habitA->fresh()->sort_order);
+    }
 }

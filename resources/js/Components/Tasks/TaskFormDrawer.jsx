@@ -70,7 +70,7 @@ export function TaskFormDrawer({ open, onOpenChange, task = null }) {
                     <DialogTitle className="text-lg font-extrabold text-slate-900 dark:text-white">
                         {isEditing ? 'Ubah Tugas' : 'Tambah Tugas Baru'}
                     </DialogTitle>
-                    <DialogDescription className="text-xs text-slate-500 dark:text-slate-400">
+                    <DialogDescription className="sr-only">
                         {isEditing
                             ? 'Perbarui detail tugas. Prioritas otomatis menyesuaikan jarak hari tenggat.'
                             : 'Prioritas otomatis mengikuti jarak hari tenggat (Hari ini = Tinggi, Besok = Sedang, Lusa+ = Rendah).'}

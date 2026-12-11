@@ -112,7 +112,7 @@ export function DesktopSidebar({ onOpenNewHabit }) {
                                 </span>
                             </div>
                             <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-1 font-medium leading-none truncate">
-                                Daily Habit & Tasks
+                                Habit, Tugas &amp; Keuangan
                             </p>
                         </div>
                     )}

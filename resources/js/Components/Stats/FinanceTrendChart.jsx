@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { m } from 'motion/react';
-import { TrendingDown, TrendingUp, Wallet } from 'lucide-react';
+import { Wallet } from 'lucide-react';
 import { cn, formatRupiah } from '@/lib/utils';
 
 export function FinanceTrendChart({ finance = {} }) {
@@ -132,18 +132,16 @@ export function FinanceTrendChart({ finance = {} }) {
                         </span>
                     </div>
                     <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/25 border border-emerald-200/50 dark:border-emerald-900/40">
-                        <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 shrink-0">
-                            <TrendingUp className="w-3 h-3 shrink-0" />
-                            <span>Pemasukan</span>
+                        <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
+                            Pemasukan
                         </span>
                         <span className="text-xs font-black text-emerald-700 dark:text-emerald-300 truncate">
                             {formatRupiah(monthIncome)}
                         </span>
                     </div>
                     <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-rose-50/60 dark:bg-rose-950/25 border border-rose-200/50 dark:border-rose-900/40">
-                        <span className="text-[11px] font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1 shrink-0">
-                            <TrendingDown className="w-3 h-3 shrink-0" />
-                            <span>Pengeluaran</span>
+                        <span className="text-[11px] font-bold text-rose-600 dark:text-rose-400 shrink-0">
+                            Pengeluaran
                         </span>
                         <span className="text-xs font-black text-rose-700 dark:text-rose-300 truncate">
                             {formatRupiah(monthExpense)}

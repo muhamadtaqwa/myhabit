@@ -1,8 +1,8 @@
 import React from 'react';
 import { AppLayout } from '@/Layouts/AppLayout';
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { ThemeToggle } from '@/Components/ui/ThemeToggle';
-import { ArrowLeft, UserCircle } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import DeleteUserForm from './Partials/DeleteUserForm';
 import UpdatePasswordForm from './Partials/UpdatePasswordForm';
 import UpdateProfileInformationForm from './Partials/UpdateProfileInformationForm';
