@@ -4,6 +4,7 @@ import { m } from 'motion/react';
 import { AppLayout } from '@/Layouts/AppLayout';
 import { ThemeToggle } from '@/Components/ui/ThemeToggle';
 import { TransactionFormDrawer } from '@/Components/Finance/TransactionFormDrawer';
+import { ConfirmDialog } from '@/Components/ui/ConfirmDialog';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -81,6 +82,8 @@ export default function FinanceIndex({
 }) {
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [editingTransaction, setEditingTransaction] = useState(null);
+    const [txToDelete, setTxToDelete] = useState(null);
+    const [isDeleting, setIsDeleting] = useState(false);
 
     const navigateFilter = (nextMonth, nextType) => {
         router.get(
@@ -104,11 +107,19 @@ export default function FinanceIndex({
     };
 
     const handleDelete = (tx) => {
-        if (confirm(`Hapus catatan "${tx.title}" (${formatRupiah(tx.amount)})?`)) {
-            router.delete(route('finance.destroy', tx.id), {
-                preserveScroll: true,
-            });
-        }
+        setTxToDelete(tx);
+    };
+
+    const handleConfirmDelete = () => {
+        if (!txToDelete) return;
+        setIsDeleting(true);
+        router.delete(route('finance.destroy', txToDelete.id), {
+            preserveScroll: true,
+            onFinish: () => {
+                setIsDeleting(false);
+                setTxToDelete(null);
+            },
+        });
     };
 
     const typeFilters = [
@@ -343,6 +354,19 @@ export default function FinanceIndex({
                 open={drawerOpen}
                 onOpenChange={setDrawerOpen}
                 transaction={editingTransaction}
+            />
+
+            <ConfirmDialog
+                open={Boolean(txToDelete)}
+                onOpenChange={(open) => !open && setTxToDelete(null)}
+                title="Hapus catatan keuangan?"
+                description={
+                    txToDelete
+                        ? `“${txToDelete.title}” (${formatRupiah(txToDelete.amount)}) akan dihapus permanen.`
+                        : ''
+                }
+                onConfirm={handleConfirmDelete}
+                processing={isDeleting}
             />
         </AppLayout>
     );

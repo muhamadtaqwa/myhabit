@@ -24,10 +24,13 @@ import {
     Trash2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { ConfirmDialog } from '@/Components/ui/ConfirmDialog';
 
 export function HabitCard({ habit, selectedDate, onEdit }) {
     const [isCompleted, setIsCompleted] = useState(habit.is_completed);
     const [isUpdating, setIsUpdating] = useState(false);
+    const [deleteOpen, setDeleteOpen] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
 
     useEffect(() => {
         setIsCompleted(habit.is_completed);
@@ -74,13 +77,15 @@ export function HabitCard({ habit, selectedDate, onEdit }) {
         );
     };
 
-    const handleDelete = () => {
-        if (confirm(`Hapus habit "${habit.title}"? Data riwayatnya akan ikut terhapus.`)) {
-            router.delete(
-                route('habits.destroy', habit.id),
-                { preserveScroll: true }
-            );
-        }
+    const handleConfirmDelete = () => {
+        setIsDeleting(true);
+        router.delete(route('habits.destroy', habit.id), {
+            preserveScroll: true,
+            onFinish: () => {
+                setIsDeleting(false);
+                setDeleteOpen(false);
+            },
+        });
     };
 
     const timeIcons = {
@@ -94,7 +99,8 @@ export function HabitCard({ habit, selectedDate, onEdit }) {
     const TimeIconComponent = timeInfo.icon;
 
     return (
-        <m.div
+        <>
+            <m.div
             layout="position"
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
@@ -172,7 +178,7 @@ export function HabitCard({ habit, selectedDate, onEdit }) {
                         </DropdownMenuItem>
                         <DropdownMenuSeparator className="bg-slate-100 dark:bg-slate-800" />
                         <DropdownMenuItem
-                            onClick={handleDelete}
+                            onClick={() => setDeleteOpen(true)}
                             className="text-rose-600 dark:text-rose-400 focus:text-rose-600 rounded-xl py-2"
                         >
                             <Trash2 className="w-3.5 h-3.5 mr-2 text-rose-500" />
@@ -213,5 +219,15 @@ export function HabitCard({ habit, selectedDate, onEdit }) {
                 </m.button>
             </div>
         </m.div>
+
+            <ConfirmDialog
+                open={deleteOpen}
+                onOpenChange={setDeleteOpen}
+                title="Hapus habit ini?"
+                description={`“${habit.title}” akan dihapus permanen beserta riwayatnya.`}
+                onConfirm={handleConfirmDelete}
+                processing={isDeleting}
+            />
+        </>
     );
 }

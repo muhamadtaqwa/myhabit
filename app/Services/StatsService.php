@@ -22,7 +22,7 @@ class StatsService
     {
         $today = Carbon::today();
         $todayStr = $today->toDateString();
-        $thirtyDaysAgoStr = $today->copy()->subDays(30)->toDateString();
+        $thirtyDaysAgoStr = $today->copy()->subDays(29)->toDateString();
 
         $activeHabits = Habit::where('user_id', $user->id)
             ->where('is_archived', false)
@@ -126,14 +126,11 @@ class StatsService
         $bestCurrentStreak = $habits->max('current_streak') ?? 0;
         $bestAllTimeStreak = $habits->max('longest_streak') ?? 0;
 
-        $totalLogsLast30 = HabitLog::where('user_id', $user->id)
-            ->where('status', 'completed')
-            ->whereBetween('logged_date', [$thirtyDaysAgoStr, $todayStr])
-            ->count();
+        $totalLogsLast30 = (int) $habits->sum('completed_last_30');
 
         $potentialTotalLogs = $totalActiveHabits * 30;
         $overallRate30 = $potentialTotalLogs > 0
-            ? (int) round(($totalLogsLast30 / $potentialTotalLogs) * 100)
+            ? (int) min(100, round(($totalLogsLast30 / $potentialTotalLogs) * 100))
             : 0;
 
         $weeklyAverage = count($weeklyMatrix) > 0

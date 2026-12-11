@@ -27,7 +27,7 @@ class HabitController extends Controller
 
         return Inertia::render(
             'Today',
-            $this->habitService->getTodayData($request->user(), $selectedDate)
+            $this->habitService->getTodayData($request->user(), $selectedDate, false)
         );
     }
 
@@ -86,7 +86,7 @@ class HabitController extends Controller
     {
         return Inertia::render(
             'Habits/Index',
-            $this->habitService->getManageData($request->user())
+            $this->habitService->getManageData($request->user(), false)
         );
     }
 

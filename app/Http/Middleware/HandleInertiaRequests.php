@@ -39,9 +39,6 @@ class HandleInertiaRequests extends Middleware
                 'error' => fn() => $request->session()->get('error'),
                 'info' => fn() => $request->session()->get('info'),
             ],
-            'categories' => fn() => $request->user()
-                ? \App\Models\Category::whereNull('user_id')->orWhere('user_id', $request->user()->id)->get()
-                : [],
         ];
     }
 }

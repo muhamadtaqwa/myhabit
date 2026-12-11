@@ -18,7 +18,7 @@ class HabitService
      * Build today's habit checklist, 7-day strip, categories, and daily summary
      * using batched queries (no per-habit N+1 queries).
      */
-    public function getTodayData(User $user, ?string $selectedDate = null): array
+    public function getTodayData(User $user, ?string $selectedDate = null, bool $includeCategories = true): array
     {
         try {
             $parsedDate = $selectedDate
@@ -116,19 +116,24 @@ class HabitService
             })
             ->values();
 
-        return [
+        $payload = [
             'habits' => $habits,
             'selectedDate' => $normalizedDate,
             'dateStrip' => $dateStrip,
-            'categories' => $this->getAvailableCategories($user),
             'dailySummary' => $summariesMap[$normalizedDate],
         ];
+
+        if ($includeCategories) {
+            $payload['categories'] = $this->getAvailableCategories($user);
+        }
+
+        return $payload;
     }
 
     /**
-     * Get all active and archived habits along with available categories.
+     * Get all active and archived habits along with optional categories.
      */
-    public function getManageData(User $user): array
+    public function getManageData(User $user, bool $includeCategories = true): array
     {
         $habits = Habit::with('category')
             ->where('user_id', $user->id)
@@ -137,10 +142,15 @@ class HabitService
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return [
+        $payload = [
             'habits' => $habits,
-            'categories' => $this->getAvailableCategories($user),
         ];
+
+        if ($includeCategories) {
+            $payload['categories'] = $this->getAvailableCategories($user);
+        }
+
+        return $payload;
     }
 
     /**

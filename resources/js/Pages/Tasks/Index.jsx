@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { AppLayout } from "@/Layouts/AppLayout";
 import { ThemeToggle } from "@/Components/ui/ThemeToggle";
 import { TaskFormDrawer } from "@/Components/Tasks/TaskFormDrawer";
+import { ConfirmDialog } from "@/Components/ui/ConfirmDialog";
 import {
     Calendar,
     Check,
@@ -66,6 +67,8 @@ export default function TasksIndex({
 }) {
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [editingTask, setEditingTask] = useState(null);
+    const [taskToDelete, setTaskToDelete] = useState(null);
+    const [isDeleting, setIsDeleting] = useState(false);
 
     const pendingTasks = tasks.filter((t) => !t.is_completed);
     const completedTasks = tasks.filter((t) => t.is_completed);
@@ -96,11 +99,19 @@ export default function TasksIndex({
     };
 
     const handleDelete = (task) => {
-        if (confirm(`Hapus tugas "${task.title}"?`)) {
-            router.delete(route("tasks.destroy", task.id), {
-                preserveScroll: true,
-            });
-        }
+        setTaskToDelete(task);
+    };
+
+    const handleConfirmDelete = () => {
+        if (!taskToDelete) return;
+        setIsDeleting(true);
+        router.delete(route("tasks.destroy", taskToDelete.id), {
+            preserveScroll: true,
+            onFinish: () => {
+                setIsDeleting(false);
+                setTaskToDelete(null);
+            },
+        });
     };
 
     const priorityBadges = {
@@ -366,6 +377,15 @@ export default function TasksIndex({
                     open={drawerOpen}
                     onOpenChange={setDrawerOpen}
                     task={editingTask}
+                />
+
+                <ConfirmDialog
+                    open={Boolean(taskToDelete)}
+                    onOpenChange={(open) => !open && setTaskToDelete(null)}
+                    title="Hapus tugas ini?"
+                    description={taskToDelete ? `“${taskToDelete.title}” akan dihapus permanen.` : ""}
+                    onConfirm={handleConfirmDelete}
+                    processing={isDeleting}
                 />
             </div>
         </AppLayout>

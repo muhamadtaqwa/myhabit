@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { router } from "@inertiajs/react";
 import { m } from "motion/react";
 import { AppLayout, useHabitDrawer } from "@/Layouts/AppLayout";
 import { HabitIcon } from "@/lib/icons";
 import { ThemeToggle } from "@/Components/ui/ThemeToggle";
+import { ConfirmDialog } from "@/Components/ui/ConfirmDialog";
 import {
     Archive,
     ArchiveRestore,
@@ -88,78 +89,6 @@ function ActionButton({
             <Icon className={cn("w-3.5 h-3.5 stroke-[2.2]", iconClass)} />
             <span>{label}</span>
         </button>
-    );
-}
-
-function ConfirmDeleteSheet({ habit, onCancel, onConfirm }) {
-    useEffect(() => {
-        if (!habit) return;
-        const onKey = (e) => e.key === "Escape" && onCancel();
-        document.addEventListener("keydown", onKey);
-        return () => document.removeEventListener("keydown", onKey);
-    }, [habit, onCancel]);
-
-    if (!habit) return null;
-
-    return (
-        <div
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="delete-title"
-        >
-            <m.button
-                type="button"
-                aria-label="Tutup"
-                onClick={onCancel}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.16 }}
-                className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
-            />
-            <m.div
-                initial={{ opacity: 0, y: 20, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ type: "spring", stiffness: 440, damping: 32 }}
-                className="relative w-full sm:max-w-sm bg-white dark:bg-[#131d36] rounded-t-3xl sm:rounded-3xl px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl border-t border-slate-200 dark:border-slate-800"
-            >
-                <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-slate-300 dark:bg-slate-700 sm:hidden" />
-                <div className="flex items-start gap-3">
-                    <div className="w-11 h-11 shrink-0 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 flex items-center justify-center">
-                        <Trash2 className="w-5 h-5 stroke-[2.2]" />
-                    </div>
-                    <div className="min-w-0">
-                        <h2
-                            id="delete-title"
-                            className="text-base font-extrabold text-slate-900 dark:text-white"
-                        >
-                            Hapus habit ini?
-                        </h2>
-                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 break-words">
-                            “{habit.title}” akan dihapus permanen beserta
-                            riwayatnya. Jika ingin menyimpannya, arsipkan saja.
-                        </p>
-                    </div>
-                </div>
-
-                <div className="mt-5 grid grid-cols-2 gap-3">
-                    <button
-                        type="button"
-                        onClick={onCancel}
-                        className="h-12 rounded-2xl text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 active:scale-95 transition touch-manipulation"
-                    >
-                        Batal
-                    </button>
-                    <button
-                        type="button"
-                        onClick={onConfirm}
-                        className="h-12 rounded-2xl text-sm font-bold bg-rose-600 text-white active:scale-95 transition touch-manipulation"
-                    >
-                        Hapus
-                    </button>
-                </div>
-            </m.div>
-        </div>
     );
 }
 
@@ -357,9 +286,15 @@ function ManageContent({ habits = [] }) {
                 )}
             </main>
 
-            <ConfirmDeleteSheet
-                habit={habitToDelete}
-                onCancel={() => setHabitToDelete(null)}
+            <ConfirmDialog
+                open={Boolean(habitToDelete)}
+                onOpenChange={(open) => !open && setHabitToDelete(null)}
+                title="Hapus habit ini?"
+                description={
+                    habitToDelete
+                        ? `“${habitToDelete.title}” akan dihapus permanen beserta riwayatnya. Jika ingin menyimpannya, arsipkan saja.`
+                        : ""
+                }
                 onConfirm={handleConfirmDelete}
             />
         </div>
@@ -368,7 +303,7 @@ function ManageContent({ habits = [] }) {
 
 export default function Index(props) {
     return (
-        <AppLayout title="Kelola Kebiasaan" categories={props.categories}>
+        <AppLayout title="Kelola Kebiasaan">
             <ManageContent {...props} />
         </AppLayout>
     );

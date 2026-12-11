@@ -185,7 +185,7 @@ function TodayContent({ habits = [], selectedDate, dateStrip = [], dailySummary 
 
 export default function Today(props) {
     return (
-        <AppLayout title="Hari Ini" categories={props.categories}>
+        <AppLayout title="Hari Ini">
             <TodayContent {...props} />
         </AppLayout>
     );
