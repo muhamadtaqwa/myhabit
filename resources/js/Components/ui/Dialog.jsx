@@ -27,17 +27,21 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 const DialogContent = React.forwardRef(({ className, children, ...props }, ref) => (
     <DialogPortal>
         <DialogOverlay />
-        <DialogPrimitive.Content asChild ref={ref} {...props}>
+        <DialogPrimitive.Content
+            ref={ref}
+            className="fixed z-50 bottom-0 inset-x-0 max-w-md mx-auto sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 focus:outline-none"
+            {...props}
+        >
             <m.div
                 initial={{ opacity: 0, y: 24, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ type: 'spring', stiffness: 440, damping: 34, mass: 0.85 }}
                 className={cn(
-                    'fixed z-50 grid w-full gap-4 bg-white dark:bg-zinc-900 shadow-2xl',
+                    'relative grid w-full gap-4 bg-white dark:bg-zinc-900 shadow-2xl',
                     // Mobile-first bottom sheet drawer style
-                    'bottom-0 inset-x-0 max-w-md mx-auto rounded-t-3xl border-t border-zinc-200 dark:border-zinc-800 p-6',
+                    'rounded-t-3xl border-t border-zinc-200 dark:border-zinc-800 p-6',
                     // Desktop center adaptation if larger screen
-                    'sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:border',
+                    'sm:rounded-2xl sm:border',
                     className
                 )}
             >

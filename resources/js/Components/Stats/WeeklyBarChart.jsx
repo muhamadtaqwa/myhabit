@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { BarChart3, TrendingUp, Info } from "lucide-react";
+import { m } from "motion/react";
+import { BarChart3, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function WeeklyBarChart({ data = [], average = 0 }) {
@@ -34,7 +35,13 @@ export function WeeklyBarChart({ data = [], average = 0 }) {
 
             {/* Active Selected Day Pill / Tooltip */}
             {activeItem && (
-                <div className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800 flex items-center justify-between transition-all">
+                <m.div
+                    key={activeItem.date}
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.16, ease: "easeOut" }}
+                    className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800 flex items-center justify-between"
+                >
                     <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-slate-900 dark:text-white">
                             {activeItem.day_name}, {activeItem.day_number}
@@ -52,7 +59,7 @@ export function WeeklyBarChart({ data = [], average = 0 }) {
                         dari {activeItem.total} selesai ({activeItem.percentage}
                         %)
                     </div>
-                </div>
+                </m.div>
             )}
 
             {/* Visual Bar Chart */}
@@ -113,16 +120,22 @@ export function WeeklyBarChart({ data = [], average = 0 }) {
                                             : "bg-slate-100 dark:bg-slate-800/70 group-hover:bg-slate-200/80 dark:group-hover:bg-slate-800",
                                     )}
                                 >
-                                    <div
+                                    <m.div
+                                        initial={{ height: "0%" }}
+                                        animate={{ height: `${heightPercent}%` }}
+                                        transition={{
+                                            duration: 0.45,
+                                            delay: index * 0.035,
+                                            ease: [0.22, 1, 0.36, 1],
+                                        }}
                                         className={cn(
-                                            "w-full rounded-xl transition-all duration-500 ease-out",
+                                            "w-full rounded-xl",
                                             isToday
                                                 ? "bg-gradient-to-t from-blue-600 via-sky-500 to-sky-400 shadow-sm shadow-sky-500/30"
                                                 : item.percentage === 100
                                                   ? "bg-emerald-500 dark:bg-emerald-400"
                                                   : "bg-sky-500/85 dark:bg-sky-500",
                                         )}
-                                        style={{ height: `${heightPercent}%` }}
                                     />
                                 </div>
 

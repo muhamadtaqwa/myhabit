@@ -1,4 +1,5 @@
 import React from 'react';
+import { m } from 'motion/react';
 import { CheckSquare } from 'lucide-react';
 
 export function TaskBreakdownCard({ metrics = {} }) {
@@ -63,13 +64,13 @@ export function TaskBreakdownCard({ metrics = {} }) {
                             strokeWidth={strokeWidth}
                             className="text-slate-100 dark:text-slate-800"
                         />
-                        {segments.map((seg) => {
+                        {segments.map((seg, idx) => {
                             const ratio = seg.count / total;
                             const dash = `${ratio * circumference} ${circumference}`;
                             const offset = -(accumulatedRatio * circumference);
                             accumulatedRatio += ratio;
                             return (
-                                <circle
+                                <m.circle
                                     key={seg.label}
                                     cx={size / 2}
                                     cy={size / 2}
@@ -77,21 +78,32 @@ export function TaskBreakdownCard({ metrics = {} }) {
                                     fill="transparent"
                                     stroke={seg.color}
                                     strokeWidth={strokeWidth}
-                                    strokeDasharray={dash}
+                                    initial={{ strokeDasharray: `0 ${circumference}` }}
+                                    animate={{ strokeDasharray: dash }}
+                                    transition={{
+                                        duration: 0.6,
+                                        delay: idx * 0.08,
+                                        ease: [0.22, 1, 0.36, 1],
+                                    }}
                                     strokeDashoffset={offset}
                                     strokeLinecap="butt"
                                 />
                             );
                         })}
                     </svg>
-                    <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                    <m.div
+                        initial={{ opacity: 0, scale: 0.85 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.3, delay: 0.15, ease: 'easeOut' }}
+                        className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none"
+                    >
                         <span className="text-base font-black text-slate-900 dark:text-white leading-none">
                             {rate}%
                         </span>
                         <span className="text-[9px] font-semibold text-slate-400 mt-0.5">
                             Selesai
                         </span>
-                    </div>
+                    </m.div>
                 </div>
 
                 {/* Breakdown grid */}

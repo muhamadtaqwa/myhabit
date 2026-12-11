@@ -1,4 +1,5 @@
 import React from "react";
+import { m } from "motion/react";
 import { AppLayout } from "@/Layouts/AppLayout";
 import { HabitIcon } from "@/lib/icons";
 import { StreakBadge } from "@/Components/Habits/StreakBadge";
@@ -222,11 +223,16 @@ export default function Stats({
                                             </span>
                                         </div>
                                         <div className="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                                            <div
-                                                className="h-full bg-gradient-to-r from-blue-600 to-sky-500 rounded-full transition-all duration-500"
-                                                style={{
+                                            <m.div
+                                                initial={{ width: "0%" }}
+                                                animate={{
                                                     width: `${habit.success_rate_30}%`,
                                                 }}
+                                                transition={{
+                                                    duration: 0.55,
+                                                    ease: [0.22, 1, 0.36, 1],
+                                                }}
+                                                className="h-full bg-gradient-to-r from-blue-600 to-sky-500 rounded-full"
                                             />
                                         </div>
                                         <div className="flex items-center justify-between text-[11px] font-medium text-slate-400 pt-0.5">

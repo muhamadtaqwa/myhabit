@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { router } from "@inertiajs/react";
+import { m } from "motion/react";
 import { AppLayout, useHabitDrawer } from "@/Layouts/AppLayout";
 import { HabitIcon } from "@/lib/icons";
 import { ThemeToggle } from "@/Components/ui/ThemeToggle";
@@ -107,13 +108,21 @@ function ConfirmDeleteSheet({ habit, onCancel, onConfirm }) {
             aria-modal="true"
             aria-labelledby="delete-title"
         >
-            <button
+            <m.button
                 type="button"
                 aria-label="Tutup"
                 onClick={onCancel}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.16 }}
                 className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
             />
-            <div className="relative w-full sm:max-w-sm bg-white dark:bg-[#131d36] rounded-t-3xl sm:rounded-3xl px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl border-t border-slate-200 dark:border-slate-800">
+            <m.div
+                initial={{ opacity: 0, y: 20, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ type: "spring", stiffness: 440, damping: 32 }}
+                className="relative w-full sm:max-w-sm bg-white dark:bg-[#131d36] rounded-t-3xl sm:rounded-3xl px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl border-t border-slate-200 dark:border-slate-800"
+            >
                 <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-slate-300 dark:bg-slate-700 sm:hidden" />
                 <div className="flex items-start gap-3">
                     <div className="w-11 h-11 shrink-0 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 flex items-center justify-center">
@@ -149,7 +158,7 @@ function ConfirmDeleteSheet({ habit, onCancel, onConfirm }) {
                         Hapus
                     </button>
                 </div>
-            </div>
+            </m.div>
         </div>
     );
 }
@@ -194,7 +203,11 @@ function HabitCard({ habit, onEdit, onArchive, onDelete }) {
     const color = habit.color || "#0284c7";
 
     return (
-        <article
+        <m.article
+            layout="position"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
             className={cn(
                 "px-3.5 py-2.5 rounded-2xl bg-white dark:bg-[#131d36] border border-slate-200/80 dark:border-slate-800/80 shadow-sm",
                 habit.is_archived && "opacity-90",
@@ -249,7 +262,7 @@ function HabitCard({ habit, onEdit, onArchive, onDelete }) {
                     onClick={onDelete}
                 />
             </div>
-        </article>
+        </m.article>
     );
 }
 
@@ -295,23 +308,35 @@ function ManageContent({ habits = [] }) {
                     aria-label="Filter habit"
                     className="flex p-1.5 gap-1 rounded-2xl bg-slate-200/60 dark:bg-[#131d36] w-full md:max-w-md"
                 >
-                    {tabs.map((t) => (
-                        <button
-                            key={t.key}
-                            type="button"
-                            role="tab"
-                            aria-selected={tab === t.key}
-                            onClick={() => setTab(t.key)}
-                            className={cn(
-                                "flex-1 h-11 text-sm font-bold rounded-xl transition touch-manipulation",
-                                tab === t.key
-                                    ? "bg-white dark:bg-slate-800 text-sky-600 dark:text-sky-400 shadow-sm"
-                                    : "text-slate-500 dark:text-slate-400 active:text-slate-800 dark:active:text-slate-200",
-                            )}
-                        >
-                            {t.label} ({t.count})
-                        </button>
-                    ))}
+                    {tabs.map((t) => {
+                        const isActive = tab === t.key;
+                        return (
+                            <button
+                                key={t.key}
+                                type="button"
+                                role="tab"
+                                aria-selected={isActive}
+                                onClick={() => setTab(t.key)}
+                                className={cn(
+                                    "relative flex-1 h-11 text-sm font-bold rounded-xl transition touch-manipulation",
+                                    isActive
+                                        ? "text-sky-600 dark:text-sky-400"
+                                        : "text-slate-500 dark:text-slate-400 active:text-slate-800 dark:active:text-slate-200",
+                                )}
+                            >
+                                {isActive && (
+                                    <m.span
+                                        layoutId="habits-manage-tab-pill"
+                                        transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                                        className="absolute inset-0 rounded-xl bg-white dark:bg-slate-800 shadow-sm"
+                                    />
+                                )}
+                                <span className="relative z-10">
+                                    {t.label} ({t.count})
+                                </span>
+                            </button>
+                        );
+                    })}
                 </div>
 
                 {/* Daftar habit */}

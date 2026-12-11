@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { m } from 'motion/react';
 import { TrendingDown, TrendingUp, Wallet } from 'lucide-react';
 import { cn, formatRupiah } from '@/lib/utils';
 
@@ -92,26 +93,33 @@ export function FinanceTrendChart({ finance = {} }) {
                             />
                         )}
                         {spentPct > 0 && (
-                            <circle
+                            <m.circle
                                 cx={ringSize / 2}
                                 cy={ringSize / 2}
                                 r={ringRadius}
                                 fill="transparent"
                                 stroke="#f43f5e"
                                 strokeWidth={ringStroke}
-                                strokeDasharray={`${expenseDash} ${ringCircumference}`}
+                                initial={{ strokeDasharray: `0 ${ringCircumference}` }}
+                                animate={{ strokeDasharray: `${expenseDash} ${ringCircumference}` }}
+                                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
                                 strokeLinecap="round"
                             />
                         )}
                     </svg>
-                    <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                    <m.div
+                        initial={{ opacity: 0, scale: 0.85 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.3, delay: 0.15, ease: 'easeOut' }}
+                        className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none"
+                    >
                         <span className="text-sm font-black text-slate-900 dark:text-white leading-none">
                             {spentPct}%
                         </span>
                         <span className="text-[9px] font-bold text-slate-400 mt-0.5">
                             Keluar
                         </span>
-                    </div>
+                    </m.div>
                 </div>
 
                 <div className="flex-1 flex flex-col gap-1.5 min-w-0">
@@ -152,7 +160,13 @@ export function FinanceTrendChart({ finance = {} }) {
             ) : (
                 <>
                     {activeMonth && (
-                        <div className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <m.div
+                            key={activeMonth.month}
+                            initial={{ opacity: 0, y: 3 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.16, ease: 'easeOut' }}
+                            className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px]"
+                        >
                             <span className="font-extrabold text-slate-800 dark:text-white capitalize">
                                 {activeMonth.label} ({activeMonth.month})
                             </span>
@@ -164,7 +178,7 @@ export function FinanceTrendChart({ finance = {} }) {
                                     -{formatRupiah(activeMonth.expense)}
                                 </span>
                             </div>
-                        </div>
+                        </m.div>
                     )}
 
                     <div className="grid grid-cols-6 gap-2 h-24 items-end pt-2">
@@ -192,23 +206,35 @@ export function FinanceTrendChart({ finance = {} }) {
                                     )}
                                 >
                                     <div className="flex-1 w-full flex items-end justify-center gap-1 pb-1">
-                                        <div
+                                        <m.div
+                                            initial={{ height: '0%' }}
+                                            animate={{ height: `${incPct}%` }}
+                                            transition={{
+                                                duration: 0.45,
+                                                delay: idx * 0.04,
+                                                ease: [0.22, 1, 0.36, 1],
+                                            }}
                                             className={cn(
-                                                'w-2.5 rounded-t-md transition-all duration-500',
+                                                'w-2.5 rounded-t-md',
                                                 item.income > 0
                                                     ? 'bg-emerald-500'
                                                     : 'bg-slate-200 dark:bg-slate-700'
                                             )}
-                                            style={{ height: `${incPct}%` }}
                                         />
-                                        <div
+                                        <m.div
+                                            initial={{ height: '0%' }}
+                                            animate={{ height: `${expPct}%` }}
+                                            transition={{
+                                                duration: 0.45,
+                                                delay: idx * 0.04 + 0.03,
+                                                ease: [0.22, 1, 0.36, 1],
+                                            }}
                                             className={cn(
-                                                'w-2.5 rounded-t-md transition-all duration-500',
+                                                'w-2.5 rounded-t-md',
                                                 item.expense > 0
                                                     ? 'bg-rose-500'
                                                     : 'bg-slate-200 dark:bg-slate-700'
                                             )}
-                                            style={{ height: `${expPct}%` }}
                                         />
                                     </div>
                                     <span

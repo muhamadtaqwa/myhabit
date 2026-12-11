@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { router } from '@inertiajs/react';
+import { m } from 'motion/react';
 import { AppLayout } from '@/Layouts/AppLayout';
 import { ThemeToggle } from '@/Components/ui/ThemeToggle';
 import { TransactionFormDrawer } from '@/Components/Finance/TransactionFormDrawer';
@@ -199,21 +200,31 @@ export default function FinanceIndex({
                     {/* Filter & Category Breakdown */}
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5">
-                            {typeFilters.map((f) => (
-                                <button
-                                    key={f.id}
-                                    type="button"
-                                    onClick={() => navigateFilter(selectedMonth, f.id)}
-                                    className={cn(
-                                        'px-3 py-1 rounded-full text-xs font-bold border transition',
-                                        activeType === f.id
-                                            ? 'bg-sky-500 text-white border-sky-500 shadow-sm shadow-sky-500/25'
-                                            : 'bg-white dark:bg-[#131d36] text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-800 hover:border-sky-300'
-                                    )}
-                                >
-                                    {f.label}
-                                </button>
-                            ))}
+                            {typeFilters.map((f) => {
+                                const isActive = activeType === f.id;
+                                return (
+                                    <button
+                                        key={f.id}
+                                        type="button"
+                                        onClick={() => navigateFilter(selectedMonth, f.id)}
+                                        className={cn(
+                                            'relative px-3 py-1 rounded-full text-xs font-bold border transition',
+                                            isActive
+                                                ? 'text-white border-sky-500'
+                                                : 'bg-white dark:bg-[#131d36] text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-800 hover:border-sky-300'
+                                        )}
+                                    >
+                                        {isActive && (
+                                            <m.span
+                                                layoutId="finance-type-pill"
+                                                transition={{ type: 'spring', stiffness: 450, damping: 35 }}
+                                                className="absolute inset-0 rounded-full bg-sky-500 shadow-sm shadow-sky-500/25"
+                                            />
+                                        )}
+                                        <span className="relative z-10">{f.label}</span>
+                                    </button>
+                                );
+                            })}
                         </div>
                         <span className="text-xs font-semibold text-slate-400">
                             {transactions.length} transaksi pada {monthLabel}
@@ -246,8 +257,12 @@ export default function FinanceIndex({
                             {transactions.map((tx) => {
                                 const isIncome = tx.type === 'income';
                                 return (
-                                    <div
+                                    <m.div
                                         key={tx.id}
+                                        layout="position"
+                                        initial={{ opacity: 0, y: 6 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{ duration: 0.18, ease: 'easeOut' }}
                                         className="flex items-center justify-between gap-2.5 px-3 py-2 rounded-2xl bg-white dark:bg-[#131d36] border border-slate-200/80 dark:border-slate-800/80 shadow-xs"
                                     >
                                         <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -316,7 +331,7 @@ export default function FinanceIndex({
                                                 </DropdownMenuContent>
                                             </DropdownMenu>
                                         </div>
-                                    </div>
+                                    </m.div>
                                 );
                             })}
                         </div>

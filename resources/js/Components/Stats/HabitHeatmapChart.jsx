@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { m } from 'motion/react';
 import { CalendarDays } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -46,13 +47,19 @@ export function HabitHeatmapChart({ data = [] }) {
                 </div>
 
                 {activeDay && (
-                    <div className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                    <m.div
+                        key={activeDay.date}
+                        initial={{ opacity: 0, y: 3 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.16, ease: 'easeOut' }}
+                        className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-600 dark:text-slate-300"
+                    >
                         <span className="text-slate-900 dark:text-white">{activeDay.label}</span>
                         {' • '}
                         <span className="text-sky-600 dark:text-sky-400">
                             {activeDay.completed}/{activeDay.total} ({activeDay.percentage}%)
                         </span>
-                    </div>
+                    </m.div>
                 )}
             </div>
 
@@ -61,21 +68,29 @@ export function HabitHeatmapChart({ data = [] }) {
                 {data.map((day, idx) => {
                     const isSelected = idx === selectedIdx;
                     return (
-                        <button
+                        <m.button
                             key={day.date}
                             type="button"
                             onClick={() => setSelectedIdx(idx)}
+                            initial={{ opacity: 0, scale: 0.8 }}
+                            animate={{ opacity: 1, scale: isSelected ? 1.05 : 1 }}
+                            whileTap={{ scale: 0.88 }}
+                            transition={{
+                                duration: 0.2,
+                                delay: idx * 0.008,
+                                ease: 'easeOut',
+                            }}
                             title={`${day.label}: ${day.completed}/${day.total} (${day.percentage}%)`}
                             aria-label={`${day.label}: ${day.completed} dari ${day.total} selesai`}
                             className={cn(
-                                'h-7 rounded-lg text-[10px] font-bold flex items-center justify-center transition active:scale-90',
+                                'h-7 rounded-lg text-[10px] font-bold flex items-center justify-center transition-colors',
                                 getHeatmapTone(day.percentage, day.total),
                                 day.is_today && 'ring-1 ring-sky-500/70',
-                                isSelected && 'ring-2 ring-slate-900 dark:ring-white scale-105 z-10'
+                                isSelected && 'ring-2 ring-slate-900 dark:ring-white z-10'
                             )}
                         >
                             {day.day_number}
-                        </button>
+                        </m.button>
                     );
                 })}
             </div>

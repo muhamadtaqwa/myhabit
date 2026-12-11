@@ -1,5 +1,6 @@
 import React from "react";
-import { Clock, PieChart } from "lucide-react";
+import { m } from "motion/react";
+import { Clock } from "lucide-react";
 
 export function TimeDistributionChart({ distribution = [], totalHabits = 0 }) {
     if (!distribution || distribution.length === 0 || totalHabits === 0) {
@@ -63,7 +64,7 @@ export function TimeDistributionChart({ distribution = [], totalHabits = 0 }) {
                             accumulatedPercentage += item.percentage;
 
                             return (
-                                <circle
+                                <m.circle
                                     key={idx}
                                     cx={size / 2}
                                     cy={size / 2}
@@ -71,10 +72,15 @@ export function TimeDistributionChart({ distribution = [], totalHabits = 0 }) {
                                     fill="transparent"
                                     stroke={item.color || "#0284c7"}
                                     strokeWidth={strokeWidth}
-                                    strokeDasharray={strokeDasharray}
+                                    initial={{ strokeDasharray: `0 ${circumference}` }}
+                                    animate={{ strokeDasharray }}
+                                    transition={{
+                                        duration: 0.65,
+                                        delay: idx * 0.08,
+                                        ease: [0.22, 1, 0.36, 1],
+                                    }}
                                     strokeDashoffset={strokeDashoffset}
                                     strokeLinecap="round"
-                                    className="transition-all duration-700 ease-out"
                                 />
                             );
                         })}
